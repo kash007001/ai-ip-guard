@@ -296,6 +296,49 @@ def check_clash_api(cfg: Dict[str, Any]) -> CheckResult:
     return CheckResult("clash_api", "ok", "healthy", "200")
 
 
+def close_clash_connections(cfg: Dict[str, Any]) -> bool:
+    """Best-effort DELETE /connections on Clash/Mihomo API to sever lingering sockets."""
+    if not cfg.get("enabled") or not cfg.get("close_connections_on_kill", True):
+        return False
+    unix_socket = cfg.get("unix_socket") or None
+    api_url = cfg.get("api_url") or None
+    secret = cfg.get("secret") or ""
+    timeout = min(1.0, float(cfg.get("timeout_seconds", 1.0)))
+    headers = {"Authorization": f"Bearer {secret}"} if secret else {}
+
+    if unix_socket:
+        if not os.path.exists(unix_socket):
+            return False
+        conn: Optional[http.client.HTTPConnection] = None
+        try:
+            conn = UnixHTTPConnection(unix_socket, timeout=timeout)
+            conn.request("DELETE", "/connections", headers=headers)
+            resp = conn.getresponse()
+            resp.read()
+            return 200 <= resp.status < 300
+        except Exception:
+            return False
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    if not api_url:
+        return False
+    req = urllib.request.Request(
+        api_url.rstrip("/") + "/connections",
+        headers=headers,
+        method="DELETE",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 300
+    except Exception:
+        return False
+
+
 def check_proxy_port(cfg: Dict[str, Any]) -> CheckResult:
     """
     Universal check for ANY local HTTP/SOCKS5 proxy port
@@ -738,11 +781,16 @@ class IPGuardEngine:
             # Reached max consecutive timeouts -> Kill
             to_kill = sorted(set(pids) | self.state.frozen_pids)
             self.controller.kill(to_kill)
+            closed_conns = (
+                False
+                if self.controller.dry_run
+                else close_clash_connections(self.config.get("checks", {}).get("clash_api", {}))
+            )
             self.logger.log(
                 "KILL",
                 f"adapter={result.adapter} reason=timeout_limit_reached({result.reason}) code={result.code} "
                 f"timeouts={count}/{self.max_timeouts} killed_pids={len(to_kill)} "
-                f"dry_run={self.controller.dry_run} load={get_system_load()}",
+                f"closed_conns={closed_conns} dry_run={self.controller.dry_run} load={get_system_load()}",
             )
             self.state.consecutive_timeouts = 0
             self.state.frozen_pids.clear()
@@ -751,11 +799,16 @@ class IPGuardEngine:
         # Definite failure -> Instant Kill
         to_kill = sorted(set(pids) | self.state.frozen_pids)
         self.controller.kill(to_kill)
+        closed_conns = (
+            False
+            if self.controller.dry_run
+            else close_clash_connections(self.config.get("checks", {}).get("clash_api", {}))
+        )
         self.logger.log(
             "KILL",
             f"adapter={result.adapter} reason={result.reason} code={result.code} "
             f"timeouts={self.state.consecutive_timeouts}/{self.max_timeouts} killed_pids={len(to_kill)} "
-            f"dry_run={self.controller.dry_run} load={get_system_load()}",
+            f"closed_conns={closed_conns} dry_run={self.controller.dry_run} load={get_system_load()}",
         )
         self.state.consecutive_timeouts = 0
         self.state.frozen_pids.clear()

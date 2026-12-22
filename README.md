@@ -94,6 +94,21 @@ powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
 
 ---
 
+## 六层纵深防护体系（完整闭环）
+
+本工具不只是“一个看门狗脚本”，而是把整套经过实战验证的防漏体系做成了**跨平台、不限代理、零代码门槛的六层保护**：
+
+| 层级 | 模块位置 | 保护什么 |
+|------|----------|----------|
+| **1. 系统出站防火墙** | [`firewall/`](./firewall/) | **macOS LuLu 防火墙指南 + IPv6 封堵** / **Windows 自带防火墙一键脚本**，底层物理拦死 AI 软件直连公网 |
+| **2. 启动前门禁** | [`launchers/safe_launch.py`](./launchers/safe_launch.py) | 启动前先跑健康检查 + 可选 `/cdn-cgi/trace` 校验出口国家/专属 IP，**不达标直接拒绝启动** |
+| **3. 专用浏览器启动器** | [`launchers/safe_browser.py`](./launchers/safe_browser.py) | 独立隔离配置目录 + 强锁代理 + **强制禁用非代理 WebRTC UDP**，不影响日常浏览器 |
+| **4. 后台双保险守护** | [`ai_ip_guard.py`](./ai_ip_guard.py) | 卡顿超时先**冻结进程**（0 流量、不闪退）、恢复自动解冻、真断线立刻强杀 + **自动 `DELETE /connections` 掐断残留长连接** |
+| **5. 防 AI 篡改双层锁** | [`anti-tamper/`](./anti-tamper/) | AI 禁区规则（`settings.json`）+ 系统只读不可变锁（`chflags` / `icacls`），防 AI 自己关掉保护 |
+| **6. 手机端通用熔断** | [`mobile/`](./mobile/) | iOS（小火箭 / Clash / Surge / Loon / QX）+ Android（Clash / Sing-box / v2rayNG + 系统级“阻止未使用 VPN 的连接”） |
+
+---
+
 ## 进阶防护：防止 AI 编程助手自己改坏你的保护脚本
 
 如果你平时用 Claude Code 等 AI 工具写代码、跑终端命令，强烈建议顺手启用 **双层防篡改**：

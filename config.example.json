@@ -23,6 +23,7 @@
       "required_mode": "rule",
       "require_tun": true,
       "proxy_group": "AI-Proxy",
+      "close_connections_on_kill": true,
       "forbidden_nodes": [
         "DIRECT",
         "REJECT"

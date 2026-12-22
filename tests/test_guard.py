@@ -58,6 +58,7 @@ class MockClashState:
         self.delay = 0.0
         self.raw_override: Any = None
         self.status_code = 200
+        self.deleted_connections = 0
 
 
 def start_mock_http_clash(state: MockClashState):
@@ -92,6 +93,15 @@ def start_mock_http_clash(state: MockClashState):
                 self.wfile.write(body)
             except BrokenPipeError:
                 pass
+
+        def do_DELETE(self) -> None:
+            if self.path == "/connections":
+                state.deleted_connections += 1
+                self.send_response(204)
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.end_headers()
 
     class ReusableTCPServer(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
@@ -271,6 +281,13 @@ class TestMockAdapters(unittest.TestCase):
         res = guard.check_clash_api({"unix_socket": "/tmp/nonexistent-ai-ip-guard.sock", "timeout_seconds": 0.3})
         self.assertEqual(res.status, "fail")
         self.assertEqual(res.reason, "configs_socket_missing")
+
+    def test_close_clash_connections_on_kill(self) -> None:
+        ok = guard.close_clash_connections(
+            {"enabled": True, "api_url": self.base_url, "close_connections_on_kill": True}
+        )
+        self.assertTrue(ok)
+        self.assertEqual(self.state.deleted_connections, 1)
 
 
 if __name__ == "__main__":

@@ -23,8 +23,13 @@
   - `exit_ip` (optional): Periodic exit-country verification against your own `allowed_countries` / `forbidden_countries`.
 - **Mobile Ready (iOS & Android)**:
   - Fail-closed rule modules (`REJECT` fallback, never `DIRECT`) + QUIC (`UDP 443`) blocking for **Shadowrocket**, **Clash / Mihomo / Stash**, **Surge**, **Loon**, **Quantumult X**, and **Sing-box / Nekobox**, plus Android Always-On VPN kill-switch guide in [`mobile/MOBILE_GUIDE.md`](./mobile/MOBILE_GUIDE.md).
-- **Anti-Tamper Protection**:
-  - Ready-to-use `permissions.deny` template for AI coding agents ([`anti-tamper/`](./anti-tamper/)) + OS-level immutable file lock scripts (`chflags uchg` on macOS, NTFS ACLs on Windows).
+- **Six-Layer Defense-in-Depth**:
+  1. **Outbound Firewall** ([`firewall/`](./firewall/)): macOS LuLu + IPv6 leak guide and Windows Defender Firewall lock/unlock scripts blocking direct public egress.
+  2. **Pre-Launch Fail-Closed Gate** ([`launchers/safe_launch.py`](./launchers/safe_launch.py)): Verifies proxy health and optional `/cdn-cgi/trace` exit country/IP before starting any AI CLI/app.
+  3. **Safe Browser Launcher** ([`launchers/safe_browser.py`](./launchers/safe_browser.py)): Isolated browser profile with enforced proxy and locked WebRTC (`disable_non_proxied_udp`).
+  4. **Background Watchdog** ([`ai_ip_guard.py`](./ai_ip_guard.py)): Freeze-on-timeout, instant kill on leak, plus automatic `DELETE /connections` teardown on Clash/Mihomo.
+  5. **Anti-Tamper Protection** ([`anti-tamper/`](./anti-tamper/)): Ready-to-use `permissions.deny` template for AI coding agents + OS-level immutable file lock scripts (`chflags uchg` on macOS, NTFS ACLs on Windows).
+  6. **Mobile Fail-Closed Suite** ([`mobile/`](./mobile/)): Rules & guides for Shadowrocket, Clash/Mihomo/Stash, Surge, Loon, Quantumult X, Sing-box, and Android Always-On VPN.
 
 ## Quick Start
 
