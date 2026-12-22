@@ -18,7 +18,16 @@ DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
 DOMAIN-KEYWORD,anthropic,AI-Guard
 DOMAIN-KEYWORD,claude,AI-Guard
 
-# 3. 可选：如果你也想用同一套防漏机制保护 OpenAI / Gemini，取消下方注释即可
+# 3. 登录 / 支付 / KYC / 人机验证关联域名（防止 Google 登录、绑卡或 KYC 跳转时泄露真实 IP 或 IP 地区不一致）
+DOMAIN-SUFFIX,accounts.google.com,AI-Guard
+DOMAIN-SUFFIX,oauth2.googleapis.com,AI-Guard
+DOMAIN-SUFFIX,withpersona.com,AI-Guard
+DOMAIN-SUFFIX,stripe.com,AI-Guard
+DOMAIN-SUFFIX,stripe.network,AI-Guard
+DOMAIN-SUFFIX,challenges.cloudflare.com,AI-Guard
+DOMAIN-SUFFIX,arkoselabs.com,AI-Guard
+
+# 4. 可选：如果你也想用同一套防漏机制保护 OpenAI / Gemini，取消下方注释即可
 # DOMAIN-SUFFIX,openai.com,AI-Guard
 # DOMAIN-SUFFIX,chatgpt.com,AI-Guard
 # DOMAIN-SUFFIX,oaistatic.com,AI-Guard

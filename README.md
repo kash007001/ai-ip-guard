@@ -133,6 +133,14 @@ python3 ai_ip_guard.py -c ~/.config/ai-ip-guard/config.json --dry-run -v
 
 ## 常见问题（FAQ）
 
+**Q：电脑和手机开着代理，会不会让微信、抖音等本地软件绕一大圈变慢？**
+A：**不会！** 电脑端和手机端都采用**精准分流（规则模式 `rule` / 配置模式 `Config`）**，微信、抖音、淘宝等国内软件全部走直连，只把 AI 进程和相关域名送进专属代理。
+
+**Q：登录 Claude 时跳转 Google 登录、绑卡（Stripe）或 KYC 身份认证链接，会不会漏真实 IP？**
+A：这是非常容易踩的坑！我们做了双重覆盖：
+1. **规则层**：所有规则文件已把 `accounts.google.com`、`oauth2.googleapis.com`、`withpersona.com`（KYC）、`stripe.com`/`stripe.network`（支付与验证）、`challenges.cloudflare.com`（人机验证）全部纳入 `AI-Guard`，与 AI 走**同一条出口线路**。
+2. **电脑端最强做法**：做账号登录、Google 授权、绑卡或 KYC 时，直接用本仓库的隔离浏览器（`launchers/safe_browser.py`）打开——它整个浏览器进程强制锁死走同一代理且禁掉 WebRTC，无论页面跳转到什么未知第三方 KYC 域名都**100% 不会泄露真实 IP**！
+
 **Q：支持哪些国家的节点？**
 A：完全不限制！本工具没有任何写死的国家或线路，你在向导或 `config.json` 里填自己使用的节点组名或允许的国家代码即可。
 

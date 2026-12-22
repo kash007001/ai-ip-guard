@@ -15,3 +15,12 @@ DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard
 DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
 DOMAIN-KEYWORD,anthropic,AI-Guard
 DOMAIN-KEYWORD,claude,AI-Guard
+
+# 登录 / 支付 / KYC / 人机验证关联域名（与 AI 走同一出口，防止跳转泄露真实 IP）
+DOMAIN-SUFFIX,accounts.google.com,AI-Guard
+DOMAIN-SUFFIX,oauth2.googleapis.com,AI-Guard
+DOMAIN-SUFFIX,withpersona.com,AI-Guard
+DOMAIN-SUFFIX,stripe.com,AI-Guard
+DOMAIN-SUFFIX,stripe.network,AI-Guard
+DOMAIN-SUFFIX,challenges.cloudflare.com,AI-Guard
+DOMAIN-SUFFIX,arkoselabs.com,AI-Guard
