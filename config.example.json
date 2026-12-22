@@ -1,0 +1,62 @@
+{
+  "poll_interval_seconds": 0.25,
+  "max_consecutive_timeouts": 3,
+  "freeze_on_timeout": true,
+  "log_path": "~/.config/ai-ip-guard/ai-ip-guard.log",
+  "targets": {
+    "process_names": [
+      "Claude",
+      "Claude Helper",
+      "claude"
+    ],
+    "cmdline_keywords": [
+      "AI-Dedicated"
+    ]
+  },
+  "checks": {
+    "clash_api": {
+      "enabled": true,
+      "unix_socket": "",
+      "api_url": "http://127.0.0.1:9090",
+      "secret": "",
+      "timeout_seconds": 1.0,
+      "required_mode": "rule",
+      "require_tun": true,
+      "proxy_group": "AI-Proxy",
+      "forbidden_nodes": [
+        "DIRECT",
+        "REJECT"
+      ],
+      "allowed_node_regex": ""
+    },
+    "proxy_port": {
+      "enabled": false,
+      "host": "127.0.0.1",
+      "port": 7890,
+      "timeout_seconds": 1.0
+    },
+    "tun_interface": {
+      "enabled": false,
+      "interface_regex": "^(utun|tun|wg|Mihomo|Clash|Sing-box|Tailscale)",
+      "timeout_seconds": 1.5
+    },
+    "exit_ip": {
+      "enabled": false,
+      "url": "https://api.country.is",
+      "proxy_url": "http://127.0.0.1:7890",
+      "country_field": "country",
+      "interval_seconds": 60,
+      "timeout_seconds": 3.0,
+      "allowed_countries": [
+        "US",
+        "JP",
+        "SG"
+      ],
+      "forbidden_countries": [
+        "CN",
+        "HK",
+        "RU"
+      ]
+    }
+  }
+}

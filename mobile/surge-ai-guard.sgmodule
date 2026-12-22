@@ -1,0 +1,17 @@
+#!name=AI IP Guard (Fail-Closed)
+#!desc=强制 AI 域名走专属策略组 AI-Guard 并阻止 QUIC (UDP 443) 绕过。请先创建策略组 AI-Guard（只放专属节点与 REJECT，严禁放 DIRECT）。
+#!system=ios,macos
+
+[Rule]
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT-NO-DROP
+
+DOMAIN-SUFFIX,claude.ai,AI-Guard
+DOMAIN-SUFFIX,anthropic.com,AI-Guard
+DOMAIN-SUFFIX,claude.com,AI-Guard
+DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard
+DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
+DOMAIN-KEYWORD,anthropic,AI-Guard
+DOMAIN-KEYWORD,claude,AI-Guard

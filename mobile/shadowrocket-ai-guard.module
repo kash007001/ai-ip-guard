@@ -1,0 +1,27 @@
+#!name=AI IP Guard (Fail-Closed)
+#!desc=强制 AI 相关域名走专属节点并屏蔽 UDP/443 (QUIC)，防止代理异常时回退直连泄露真实 IP。请先在小火箭中新建名为 AI-Guard 的策略组（仅包含你的专属节点 + REJECT，严禁包含 DIRECT）。
+#!system=ios
+
+[Rule]
+# 1. 屏蔽 AI 域名的 QUIC (UDP 443)，防止部分网络下 UDP 绕过代理直连
+AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
+AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+
+# 2. Claude / Anthropic 核心域名强制走 AI-Guard（无节点时 REJECT，绝不 DIRECT）
+DOMAIN-SUFFIX,claude.ai,AI-Guard
+DOMAIN-SUFFIX,anthropic.com,AI-Guard
+DOMAIN-SUFFIX,claude.com,AI-Guard
+DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard
+DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
+DOMAIN-KEYWORD,anthropic,AI-Guard
+DOMAIN-KEYWORD,claude,AI-Guard
+
+# 3. 可选：如果你也想用同一套防漏机制保护 OpenAI / Gemini，取消下方注释即可
+# DOMAIN-SUFFIX,openai.com,AI-Guard
+# DOMAIN-SUFFIX,chatgpt.com,AI-Guard
+# DOMAIN-SUFFIX,oaistatic.com,AI-Guard
+# DOMAIN-SUFFIX,oaiusercontent.com,AI-Guard
+# DOMAIN-SUFFIX,gemini.google.com,AI-Guard
+# DOMAIN-SUFFIX,aistudio.google.com,AI-Guard

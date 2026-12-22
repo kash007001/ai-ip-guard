@@ -1,0 +1,12 @@
+# AI IP Guard — Quantumult X 分流规则片段
+# 使用说明：
+# 1. 新建策略组 AI-Guard（仅包含你的专属节点和 reject，绝对不要包含 direct）。
+# 2. 将本文件通过 [filter_remote] 引用，或直接复制到 [filter_local] 最顶部。
+
+HOST-SUFFIX, claude.ai, AI-Guard
+HOST-SUFFIX, anthropic.com, AI-Guard
+HOST-SUFFIX, claude.com, AI-Guard
+HOST-SUFFIX, claudeusercontent.com, AI-Guard
+HOST-SUFFIX, anthropic.statuspage.io, AI-Guard
+HOST-KEYWORD, anthropic, AI-Guard
+HOST-KEYWORD, claude, AI-Guard

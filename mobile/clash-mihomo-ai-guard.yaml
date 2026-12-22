@@ -1,0 +1,43 @@
+# AI IP Guard — Clash / Mihomo / FlClash / Stash 通用防漏规则片段
+# 使用说明：
+# 1. 在 proxy-groups 中添加下方 AI-Guard 策略组，将 "YOUR-CLEAN-NODE-1" 替换为你自己的节点名称。
+# 2. 注意：proxies 列表中【绝对不要写 DIRECT】，只放你的专属节点和 REJECT（断线熔断兜底）。
+# 3. 将 rules 中的内容放到你配置文件 rules 列表的【最顶部】。
+
+proxy-groups:
+  - name: AI-Guard
+    type: select
+    proxies:
+      - YOUR-CLEAN-NODE-1
+      - YOUR-CLEAN-NODE-2
+      - REJECT
+
+rules:
+  # 屏蔽 AI 域名的 QUIC (UDP 443)，防止绕过代理直连
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+
+  # Claude / Anthropic 核心域名（强制走 AI-Guard，绝不回退直连）
+  - DOMAIN-SUFFIX,claude.ai,AI-Guard
+  - DOMAIN-SUFFIX,anthropic.com,AI-Guard
+  - DOMAIN-SUFFIX,claude.com,AI-Guard
+  - DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard
+  - DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
+  - DOMAIN-KEYWORD,anthropic,AI-Guard
+  - DOMAIN-KEYWORD,claude,AI-Guard
+
+  # 可选：桌面端按进程名兜底（哪怕官方新增了未知域名也能全部接管）
+  - PROCESS-NAME,Claude,AI-Guard
+  - PROCESS-NAME,Claude.exe,AI-Guard
+  - PROCESS-NAME,Claude Helper,AI-Guard
+  - PROCESS-NAME,claude,AI-Guard
+
+  # 可选：保护其他 AI 服务（按需取消注释）
+  # - DOMAIN-SUFFIX,openai.com,AI-Guard
+  # - DOMAIN-SUFFIX,chatgpt.com,AI-Guard
+  # - DOMAIN-SUFFIX,oaistatic.com,AI-Guard
+  # - DOMAIN-SUFFIX,oaiusercontent.com,AI-Guard
+  # - DOMAIN-SUFFIX,gemini.google.com,AI-Guard
+  # - DOMAIN-SUFFIX,aistudio.google.com,AI-Guard

@@ -1,0 +1,31 @@
+{
+  "_comment": "AI IP Guard — Sing-box / Nekobox / Hiddify 路由规则片段。请将 rules 合并到你配置中 route.rules 的最顶部，并将 outbound 'ai-guard' 指向你的专属节点（严禁指向 direct）。",
+  "route": {
+    "rules": [
+      {
+        "protocol": "quic",
+        "domain_suffix": [
+          "claude.ai",
+          "anthropic.com",
+          "claude.com",
+          "claudeusercontent.com"
+        ],
+        "outbound": "block"
+      },
+      {
+        "domain_suffix": [
+          "claude.ai",
+          "anthropic.com",
+          "claude.com",
+          "claudeusercontent.com",
+          "anthropic.statuspage.io"
+        ],
+        "domain_keyword": [
+          "anthropic",
+          "claude"
+        ],
+        "outbound": "ai-guard"
+      }
+    ]
+  }
+}

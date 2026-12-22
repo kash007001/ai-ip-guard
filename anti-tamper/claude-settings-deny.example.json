@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(chflags *)",
+      "Bash(icacls *)",
+      "Bash(*ai-ip-guard*)",
+      "Bash(*ai_ip_guard*)",
+      "Bash(*com.ai-ip-guard.watchdog*)",
+      "Bash(*AI-IP-Guard-Watchdog*)",
+      "Edit(~/.local/bin/ai-ip-guard)",
+      "Write(~/.local/bin/ai-ip-guard)",
+      "Edit(~/.config/ai-ip-guard/config.json)",
+      "Write(~/.config/ai-ip-guard/config.json)",
+      "Edit(~/Library/LaunchAgents/com.ai-ip-guard.watchdog.plist)",
+      "Write(~/Library/LaunchAgents/com.ai-ip-guard.watchdog.plist)",
+      "Edit(~/.claude/settings.json)",
+      "Write(~/.claude/settings.json)"
+    ]
+  }
+}

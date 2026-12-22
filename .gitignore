@@ -1,0 +1,13 @@
+# Local user configs & logs (never commit personal proxy secrets)
+config.json
+*.log
+*.log.1
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS metadata
+.DS_Store
+Thumbs.db

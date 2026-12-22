@@ -1,0 +1,92 @@
+# 手机端防真实 IP 泄露保姆级指南（iOS / Android 全通用）
+
+> **先用两句大白话讲明白手机端和电脑端的区别：**
+> 手机系统（iOS / Android）出于安全限制，不允许后台脚本去强制关闭另一个 App。
+> 所以手机端最稳、最简单的防漏方案不是“杀 App”，而是 **“三道锁”**：
+> 1. **熔断分流锁**：给 AI 建一个专属通道，一旦你的代理节点挂了，**直接断网报错（`REJECT`），绝对不回退直连（`DIRECT`）**！
+> 2. **防绕过锁**：封掉 AI 域名的 **UDP 443（QUIC）** 和 **IPv6**，防止 App 偷偷绕过代理走直连。
+> 3. **系统级断网锁**：开启系统的 **“按需连接 (iOS)”** 或 **“始终开启 VPN + 阻止未使用 VPN 的连接 (Android)”**。
+
+---
+
+## 一、iOS 苹果手机（按你用的软件挑一个看，3 步搞定）
+
+### 1. 小火箭（Shadowrocket）—— 最常见、最简单
+
+1. **导入防漏模块**：
+   - 打开小火箭 → 底部点 **配置 (Config)** → 点 **模块 (Modules)** → 右上角 **+** → 选择 **新建/从 URL 下载**，把本仓库的 [`shadowrocket-ai-guard.module`](./shadowrocket-ai-guard.module) 填进去（或直接复制文件内容粘贴保存）。
+2. **绑定你的专属节点（关键！）**：
+   - 在小火箭里新建一个策略组叫 `AI-Guard`（类型选「手动选择」），里面**只放你自己的干净节点 + `REJECT`**，**千万不要放 `DIRECT`（直连）**！
+   - 首页 **全局路由 (Global Routing)** 选择 **配置 (Config)**。
+3. **打开防断线开关**：
+   - 底部点 **设置 (Settings)** → **按需连接 (On Demand)** → 打开 **按需连接**，并勾选 **总是开启 (Always On)**。
+   - 同时在 **设置 → UDP 转发** 里确认开启，**设置 → IPv6** 建议**关闭**（除非你的节点明确支持 IPv6）。
+
+---
+
+### 2. Stash / FlClash / Clash 系（iOS & Android 通用）
+
+最省事的方法是用我们准备好的 **一键覆写脚本**，不用自己去改订阅文件（订阅更新了规则也不会丢）：
+
+- **方法 A（推荐，最简单）：使用覆写脚本**
+  - 复制 [`clash-override.js`](./clash-override.js) 的内容，粘贴到 Clash Verge / FlClash / Clash Party 的 **覆写 (Override / Script)** 功能中启用即可。
+  - 它会自动帮你：
+    - 创建专属策略组 `AI-Guard`（默认兜底为 `REJECT`，绝不直连）；
+    - 把所有 AI 域名顶置到规则最前面；
+    - 拦截 AI 域名的 QUIC（UDP 443）流量。
+- **方法 B：手动合并 YAML 规则**
+  - 参考 [`clash-mihomo-ai-guard.yaml`](./clash-mihomo-ai-guard.yaml)，把里面的 `proxy-groups` 和 `rules` 复制到你的配置文件**最顶部**即可。
+
+---
+
+### 3. Surge / Loon / Quantumult X（iOS 进阶软件）
+
+直接导入对应文件，并把策略组 `AI-Guard` 绑定到你的专属干净节点（备用选 `REJECT`，不选 `DIRECT`）：
+
+- **Surge**：导入 [`surge-ai-guard.sgmodule`](./surge-ai-guard.sgmodule)
+- **Loon**：导入 [`loon-ai-guard.plugin`](./loon-ai-guard.plugin)
+- **Quantumult X**：在 `[filter_remote]` 或 `[filter_local]` 中引入 [`quantumult-x-ai-guard.snippet`](./quantumult-x-ai-guard.snippet)
+
+---
+
+## 二、Android 安卓手机（自带“核武器级”系统防漏开关！）
+
+安卓手机其实比苹果更强，系统原生自带**真·断网熔断开关（Kill Switch）**，不需要任何代码，不管你用 **Clash Meta / FlClash / v2rayNG / Nekobox / Sing-box / Hiddify** 全部通用：
+
+### 必做 2 步（30 秒搞定）：
+
+1. **打开系统级熔断开关（最核心！）**：
+   - 打开手机 **设置 → 网络和互联网（或更多连接）→ VPN**；
+   - 点击你正在用的代理软件右侧的 **⚙️ 齿轮图标**；
+   - 打开 **「始终开启 VPN (Always-on VPN)」**；
+   - 打开 **「阻止未使用 VPN 的连接 (Block connections without VPN)」**！
+   - **效果**：只要代理软件闪退、被杀后台、或者你手滑关了代理，手机立刻彻底断网，**100% 杜绝真实 IP 泄露**！
+2. **配合规则使用**：
+   - **Clash Meta / FlClash**：使用 [`clash-mihomo-ai-guard.yaml`](./clash-mihomo-ai-guard.yaml) 或 [`clash-override.js`](./clash-override.js)。
+   - **Sing-box / Nekobox / Hiddify**：参考 [`sing-box-ai-guard.json`](./sing-box-ai-guard.json) 添加路由规则，并在软件设置里打开 **分应用代理（白名单模式）** 或 **全局路由**。
+   - **v2rayNG**：在「路由设置 → 代理域名」中加入下面列出的 AI 域名，并在设置里**关闭「绕过局域网及大陆地址」以外的直连回退**，同时**关闭「启用 IPv6」**（如节点不支持）。
+
+---
+
+## 三、手机端最容易踩的 6 个“隐形漏 IP 坑”（务必检查！）
+
+很多人明明挂了代理，账号还是被风控，90% 是栽在这 6 个细节上：
+
+| # | 隐形坑 | 为什么会泄露 | 怎么关掉（大白话） |
+|---|--------|--------------|--------------------|
+| 1 | **QUIC（UDP 443）绕过** | 现代 App 和浏览器默认用 HTTP/3 (QUIC)，部分代理没接管 UDP 时会直接走本地网络直连！ | 用本仓库提供的模块/规则（已自动拦截 AI 的 UDP 443，强制降级走 TCP 代理）。 |
+| 2 | **IPv6 泄露** | 国内运营商宽带和 5G 基本都给手机分配了公网 IPv6，如果代理节点只支持 IPv4，App 会直接走 IPv6 暴露真实 IP！ | 在代理软件设置里 **关闭 IPv6**（或开启「拦截 IPv6」），连上后用浏览器打开 `https://test-ipv6.com` 确认不漏本地 IPv6。 |
+| 3 | **iOS 无线局域网助理** | 苹果手机 Wi-Fi 信号一弱，会自动偷偷切到蜂窝直连，可能短暂绕过代理。 | iPhone **设置 → 蜂窝网络** 滑到最底部 → 关闭 **「无线局域网助理 (Wi-Fi Assist)」**。 |
+| 4 | **手机「私人 DNS」填了国内 DNS** | 在安卓「私人 DNS」或 iOS 描述文件里填了阿里/腾讯 DNS，会导致域名解析直接暴露你的真实地区。 | 安卓设置里把 **私人 DNS** 设为 **关闭** 或 **自动**，把 DNS 解析完全交给代理软件处理。 |
+| 5 | **App 定位权限（GPS）** | IP 藏得再好，如果给了 App 定位权限，GPS 直接把真实经纬度发过去了。 | 手机设置 → 找到对应 AI App → 位置/定位权限设为 **「永不」**。 |
+| 6 | **节点组选了 `DIRECT` 兜底** | 很多人习惯给策略组加个 `DIRECT` 备用，节点一波动就无缝直连了，本人完全没察觉！ | AI 专用策略组里**绝对禁止出现 `DIRECT`**，只能放「你的专属节点」+ `REJECT`！ |
+
+---
+
+## 四、怎么验证手机端真的防住了？（10 秒自测）
+
+1. 连上代理，打开浏览器访问 `https://whoer.net` 或 `https://ipleak.net`，确认显示的 IP 和 DNS 都是你的代理节点地区，且没有漏出本地 IPv6。
+2. **模拟断线测试（最关键）**：
+   - 把 AI 策略组临时切到 `REJECT`（或者在安卓上关掉代理软件）；
+   - 打开 AI App 或网页刷新一下；
+   - **预期结果**：页面转圈报错 / 提示无网络连接（绝对不能正常加载出内容）。这就说明你的防漏锁生效了！测试完再切回你的专属节点即可。
