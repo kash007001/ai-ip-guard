@@ -1,18 +1,23 @@
 #!name=AI IP Guard (Fail-Closed)
-#!desc=强制 AI 相关域名走专属节点并屏蔽 UDP/443 (QUIC)，防止代理异常时回退直连泄露真实 IP。请先在小火箭中新建名为 AI-Guard 的策略组（仅包含你的专属节点 + REJECT，严禁包含 DIRECT）。
+#!desc=强制 AI 相关域名走专属节点并屏蔽 STUN/WebRTC 与 QUIC (UDP/443)，防止代理异常时回退直连泄露真实 IP。请先在小火箭中新建名为 AI-Guard 的策略组（仅包含你的专属干净节点 + REJECT，严禁包含 DIRECT）。
 #!system=ios
 
 [Rule]
-# 1. 屏蔽 AI 域名的 QUIC (UDP 443)，防止部分网络下 UDP 绕过代理直连
-AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
-AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
-AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
-AND,((PROTOCOL,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+# 1. 屏蔽 WebRTC / STUN UDP 与 AI/登录域名的 QUIC (UDP 443)，防止 UDP 绕过代理泄露真实 IP
+AND,((PROTOCOL,UDP),(DEST-PORT,3478)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,19302)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claudeduet.com)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,accounts.google.com)),REJECT
 
 # 2. Claude / Anthropic 核心域名强制走 AI-Guard（无节点时 REJECT，绝不 DIRECT）
 DOMAIN-SUFFIX,claude.ai,AI-Guard
 DOMAIN-SUFFIX,anthropic.com,AI-Guard
 DOMAIN-SUFFIX,claude.com,AI-Guard
+DOMAIN-SUFFIX,claudeduet.com,AI-Guard
 DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard
 DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard
 DOMAIN-KEYWORD,anthropic,AI-Guard
@@ -27,10 +32,24 @@ DOMAIN-SUFFIX,stripe.network,AI-Guard
 DOMAIN-SUFFIX,challenges.cloudflare.com,AI-Guard
 DOMAIN-SUFFIX,arkoselabs.com,AI-Guard
 
-# 4. 可选：如果你也想用同一套防漏机制保护 OpenAI / Gemini，取消下方注释即可
+# 4. 可选：防止国内 DNS (如 223.5.5.5) 在 GEOIP 判定前污染常用海外搜索/翻译域名，可取消注释
+# DOMAIN-SUFFIX,duckduckgo.com,PROXY
+# DOMAIN-SUFFIX,duck.ai,PROXY
+# DOMAIN-SUFFIX,duck.com,PROXY
+# DOMAIN-SUFFIX,immersivetranslate.com,PROXY
+
+# 5. 可选：如果你也想保护 OpenAI / Gemini / Meta / Muse / X，取消下方注释即可
 # DOMAIN-SUFFIX,openai.com,AI-Guard
 # DOMAIN-SUFFIX,chatgpt.com,AI-Guard
 # DOMAIN-SUFFIX,oaistatic.com,AI-Guard
 # DOMAIN-SUFFIX,oaiusercontent.com,AI-Guard
 # DOMAIN-SUFFIX,gemini.google.com,AI-Guard
 # DOMAIN-SUFFIX,aistudio.google.com,AI-Guard
+# DOMAIN-SUFFIX,muse.ai,AI-Guard
+# DOMAIN-SUFFIX,meta.ai,AI-Guard
+# DOMAIN-SUFFIX,instagram.com,AI-Guard
+# DOMAIN-SUFFIX,facebook.com,AI-Guard
+# DOMAIN-SUFFIX,threads.net,AI-Guard
+# DOMAIN-SUFFIX,whatsapp.com,AI-Guard
+# DOMAIN-SUFFIX,x.com,AI-Guard
+# DOMAIN-SUFFIX,twitter.com,AI-Guard

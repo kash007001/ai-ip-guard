@@ -19,18 +19,25 @@
 
 ### 1. 小火箭（Shadowrocket）—— 最常见、最简单
 
-1. **导入防漏模块**：
-   - 打开小火箭 → 底部点 **配置 (Config)** → 点 **模块 (Modules)** → 右上角 **+** → 选择 **新建/从 URL 下载**，把本仓库的 [`shadowrocket-ai-guard.module`](./shadowrocket-ai-guard.module) 填进去（或直接复制文件内容粘贴保存）。
+1. **导入防漏模块或完整模板（二选一）**：
+   - **已有成熟配置（推荐加模块）**：打开小火箭 → 底部点 **配置 (Config)** → 点 **模块 (Modules)** → 右上角 **+** → 导入本仓库的 [`shadowrocket-ai-guard.module`](./shadowrocket-ai-guard.module)（已修复 Shadowrocket `DEST-PORT` 语法，补齐 `claudeduet.com` 与 STUN/QUIC 阻断）。
+   - **从零新建（推荐完整模板）**：直接隔空投送导入 [`shadowrocket-ai-guard.example.conf`](./shadowrocket-ai-guard.example.conf)（已内置国内高速 DoH `223.5.5.5` + `always-real-ip`、`PROXY` `url-test` 自动测速、`Social-Guard` 主备故障切换，以及防 DNS 污染规则）。
 2. **绑定你的专属节点（关键！）**：
-   - 在小火箭里新建一个策略组叫 `AI-Guard`（类型选「手动选择」），里面**只放你自己的干净节点 + `REJECT`**，**千万不要放 `DIRECT`（直连）**！
+   - 在 **代理分组** 中为 `AI-Guard` 选中你的干净节点（**严禁包含 `DIRECT`**）；若使用完整模板，再给 `Social-Primary`（Meta / Muse / X 主出口）选一个稳定节点。
    - 首页 **全局路由 (Global Routing)** 选择 **配置 (Config)**。
-3. **打开防断线开关**：
-   - 底部点 **设置 (Settings)** → **按需连接 (On Demand)** → 打开 **按需连接**，并勾选 **总是开启 (Always On)**。
-   - **强烈建议：平时永远不要手动关闭小火箭总开关**（国内 App 在「配置」模式下本来就会走直连，不卡网），这样即使划掉小火箭后台，系统底层 VPN 也始终在线，切 Wi-Fi/5G 自动重连，彻底杜绝“忘开小火箭就手滑点开 AI App”。
-   - 同时在 **设置 → UDP 转发** 里确认开启，**设置 → IPv6** 建议**关闭**（除非你的节点明确支持 IPv6）。
-4. **可选防手滑兜底（iPhone 自带「快捷指令」自动化）**：
-   - 如果你习惯平时手动关小火箭，可打开 iPhone 自带的 **快捷指令 (Shortcuts)** → **自动化** → **`+`** → 选 **App** → 勾选你要保护的 AI App（如 Claude 等）→ 选 **「已打开」** + **「立即运行」** → 添加动作：搜索 **Shadowrocket** 选 **「连接 / 开启 VPN」**（或添加 **打开 URL**：`shadowrocket://connect`）。
-   - *注意*：自动化在 App 启动瞬间触发，如果节点握手慢半秒，App 仍可能抢跑发包；因此快捷指令仅作为防手滑兜底，最稳妥的方案仍是配合第 3 步保持小火箭常驻开启。
+3. **打开防断线与隧道开关（含 iOS 27 重要避坑）**：
+   - **设置 (Settings) → 按需求连接 (On Demand)**：打开 **按需求连接**，并勾选 **始终开启 (Always On)**，按需求规则设为 `连接 → 任意`。
+   - **设置 → 隧道 (Tunnel)**（**iOS 27 必看**）：
+     - **强制路由**：**开**
+     - **包括所有网络**：**关**（实测在 iOS 27 下开启会导致 Safari 报“已丢失网络连接”、代理/DNS 日志停在 `4.00K` 空跑！）
+     - **包括本地网络**：**关**（保留隔空投送 / iPhone 镜像 / 局域网正常通信）
+     - **包括 APNs / 蜂窝服务**：**关**
+   - **设置 → UDP**：打开 **启用转发** 与 **禁用 STUN**（防 WebRTC 泄露真实 IP）。
+   - **设置 → IPv6**：建议**关闭**。
+   - **强烈建议：平时永远不要手动关闭小火箭总开关**（国内 App 在「配置」模式下走直连不卡网）。
+4. **防手滑兜底（iPhone 自带「快捷指令」自动化）**：
+   - 打开 **快捷指令 (Shortcuts) → 自动化 → `+`** → 选 **App** → 勾选你要保护的 AI App（如 **Claude**、**Claude Duet** 等）→ 选 **「已打开」** → 开启 **自动化**（关闭 **通知** 实现静默运行）→ 添加动作：搜索 **Shadowrocket** 选 **「启动 Shadowrocket」**。
+   - *注意*：自动化在 App 启动瞬间触发，可能存在约 `0.5～1` 秒握手空窗期；因此最稳方案仍是配合第 3 步保持「始终开启 + 按需求连接」常驻开启，快捷指令作为第二道双保险。
 
 ---
 
@@ -91,6 +98,9 @@
 | 5 | **App 定位权限（GPS）** | IP 藏得再好，如果给了 App 定位权限，GPS 直接把真实经纬度发过去了。 | 手机设置 → 找到对应 AI App → 位置/定位权限设为 **「永不」**。 |
 | 6 | **节点组选了 `DIRECT` 兜底** | 很多人习惯给策略组加个 `DIRECT` 备用，节点一波动就无缝直连了，本人完全没察觉！ | AI 专用策略组里**绝对禁止出现 `DIRECT`**，只能放「你的专属节点」+ `REJECT`！ |
 | 7 | **Google 登录 / 支付 / KYC 跳转漏 IP** | 点“用 Google 登录”、绑卡（Stripe）或点开 KYC 链接时，如果这些域名走了别的节点甚至直连，会被风控判定 IP 不一致或泄露真实 IP！ | 本仓库所有手机规则已默认纳入 `accounts.google.com`、`withpersona.com`、`stripe.com`、`challenges.cloudflare.com` 等关联域名，统一走 `AI-Guard` 同一出口。 |
+
+| 8 | **iOS 27「包括所有网络」导致断网** | 部分 iOS 27 版本开启隧道「包括所有网络」会导致 Safari 报“已丢失网络连接”，且小火箭代理/DNS 日志停在 `4.00K`。 | 小火箭 **设置 → 隧道**：改为 **强制路由：开、包括所有网络：关、包括本地网络：关**。 |
+| 9 | **国内 DNS 污染海外搜索/翻译域名** | 使用 `223.5.5.5` 等国内 DNS 做分流时，`duckduckgo.com` 等未显式声明代理的域名可能在命中 `GEOIP,CN,DIRECT` 前被解析出污染 IP。 | 在 `GEOIP,CN,DIRECT` **之前**显式加上 `DOMAIN-SUFFIX,duckduckgo.com,PROXY` 等规则（详见 [`shadowrocket-ai-guard.example.conf`](./shadowrocket-ai-guard.example.conf)）。 |
 
 ---
 

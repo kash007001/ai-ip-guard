@@ -34,13 +34,18 @@ function main(config) {
 
   // 3. 在 rules 最顶部注入防漏规则（QUIC 拦截 + 核心域名 + 进程名兜底）
   const guardRules = [
+    "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
+    "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,anthropic.com)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com)),REJECT",
+    "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeduet.com)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,claudeusercontent.com)),REJECT",
+    "AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN-SUFFIX,accounts.google.com)),REJECT",
     "DOMAIN-SUFFIX,claude.ai,AI-Guard",
     "DOMAIN-SUFFIX,anthropic.com,AI-Guard",
     "DOMAIN-SUFFIX,claude.com,AI-Guard",
+    "DOMAIN-SUFFIX,claudeduet.com,AI-Guard",
     "DOMAIN-SUFFIX,claudeusercontent.com,AI-Guard",
     "DOMAIN-SUFFIX,anthropic.statuspage.io,AI-Guard",
     "DOMAIN-KEYWORD,anthropic,AI-Guard",
