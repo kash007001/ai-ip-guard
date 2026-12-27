@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 220" width="980" height="220" font-family="PingFang SC, Microsoft YaHei, Hiragino Sans GB, system-ui, sans-serif">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="980" height="220" rx="16" fill="#0f172a"/>
+  <text x="36" y="42" fill="#f8fafc" font-size="20" font-weight="700">安全修改与一键回滚机制（绝不把用户搞断网）</text>
+
+  <rect x="36" y="72" width="180" height="90" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="126" y="106" text-anchor="middle" fill="#bfdbfe" font-size="14" font-weight="700">① 时间戳备份</text>
+  <text x="126" y="130" text-anchor="middle" fill="#cbd5e1" font-size="11.5">backups/YYYYMMDD_HHMMSS</text>
+  <text x="126" y="148" text-anchor="middle" fill="#94a3b8" font-size="11">记录原文件 SHA256</text>
+  <line x1="216" y1="117" x2="254" y2="117" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <rect x="260" y="72" width="180" height="90" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="350" y="106" text-anchor="middle" fill="#ddd6fe" font-size="14" font-weight="700">② 原子写入</text>
+  <text x="350" y="130" text-anchor="middle" fill="#cbd5e1" font-size="11.5">临时文件 → fsync → replace</text>
+  <text x="350" y="148" text-anchor="middle" fill="#94a3b8" font-size="11">无半截损坏配置</text>
+  <line x1="440" y1="117" x2="478" y2="117" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <rect x="484" y="72" width="180" height="90" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="574" y="106" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">③ 自动校验</text>
+  <text x="574" y="130" text-anchor="middle" fill="#cbd5e1" font-size="11.5">JSON 解析 + Doctor 自检</text>
+  <text x="574" y="148" text-anchor="middle" fill="#94a3b8" font-size="11">任一异常触发回滚</text>
+  <line x1="664" y1="100" x2="718" y2="85" stroke="#22c55e" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="664" y1="134" x2="718" y2="148" stroke="#ef4444" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <rect x="724" y="58" width="220" height="52" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="834" y="89" text-anchor="middle" fill="#86efac" font-size="13" font-weight="700">✓ 校验通过 → 配置生效</text>
+
+  <rect x="724" y="122" width="220" height="58" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="834" y="147" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">✕ 异常 → 自动还原原状</text>
+  <text x="834" y="168" text-anchor="middle" fill="#fecaca" font-size="11">随时可手工 rollback --backup-id latest</text>
+
+  <text x="490" y="200" text-anchor="middle" fill="#64748b" font-size="12">新增文件也会被 manifest 记录，回滚时自动清理干净，无任何残留。</text>
+</svg>

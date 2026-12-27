@@ -1,0 +1,17 @@
+【豆包客户端（工作模式 / Work Mode）专属工作流模板 — AI IP Guard】
+
+任务目标：帮我在本机零风险完成 `ai-ip-guard` 防真实 IP 泄露环境配置（支持 macOS / Windows，中国大陆网络直连）。
+
+执行约束（必须严格遵守）：
+1. 只读先行：不要擅自修改、重启或停止我当前正在运行的任何代理软件（Clash Verge Rev 等）、防火墙或 Claude/浏览器进程。
+2. 隐私红线：严禁在对话输出或日志中回显我的订阅链接、节点密码、UUID、机场 token。
+3. 备份回滚：任何写入配置操作前必须自动备份，若检查失败立即回滚，绝不把我搞断网。
+
+分步工作流：
+- 阶段 1（环境探测）：运行 `python3 scripts/ai-ip-guard-ctl.py detect` 和 `permissions`（Windows 用 `python`），汇总操作系统、代理客户端、防火墙、端口冲突和待放行系统弹窗。
+- 阶段 2（国内源安装计划）：若缺少依赖，运行 `mirrors` 与 `install-plan` 列出国内镜像与安装清单，等我回复“确认安装”后才执行。
+- 阶段 3（订阅解析与选线）：先询问我是自动扫描本机配置还是手动指定本地订阅文件路径；运行 `scan-subs` 过滤 CN/HK/MO/RU/BY 高危节点，展示按安全地区（KR/JP/US/SG 等）排序的脱敏节点列表，等我回复编号或“自动选优”。
+- 阶段 4（演练 → 正式应用）：先跑 `configure --dry-run` 展示将生成的文件（Claude/Cursor/Chrome/Firefox 锁线、禁 WebRTC/STUN、禁 QUIC、防 DNS 泄露），我确认后再正式执行并创建时间戳备份。
+- 阶段 5（闭环体检与回滚指引）：运行 `doctor` 输出最终体检报告，并附上 `python3 scripts/ai-ip-guard-ctl.py rollback --backup-id latest`。
+
+如果你当前模式无法直接执行本机命令，请按阶段 1→5 逐条给我复制即用的命令，并在每步帮我解读输出。

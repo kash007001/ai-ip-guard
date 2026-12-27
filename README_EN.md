@@ -31,6 +31,20 @@
   5. **Anti-Tamper Protection** ([`anti-tamper/`](./anti-tamper/)): Ready-to-use `permissions.deny` template for AI coding agents + OS-level immutable file lock scripts (`chflags uchg` on macOS, NTFS ACLs on Windows).
   6. **Mobile Fail-Closed Suite** ([`mobile/`](./mobile/)): Rules & guides for Shadowrocket, Clash/Mihomo/Stash, Surge, Loon, Quantumult X, Sing-box, and Android Always-On VPN.
 
+## New in v2: `/ai-ip-guard` Automated Agent Skill
+
+Install once and simply say `/ai-ip-guard 帮我配置好` (or "set up my anti-leak environment"):
+
+```bash
+npx skills add kash007001/ai-ip-guard
+```
+
+- **Multi-Client Support**: Claude Code, Antigravity, Cursor ([`adapters/cursor/ai-ip-guard.mdc`](./adapters/cursor/ai-ip-guard.mdc)), Codex ([`adapters/codex/AGENTS-snippet.md`](./adapters/codex/AGENTS-snippet.md)), DeepSeek ([`adapters/deepseek/`](./adapters/deepseek/README.md)), and Doubao Work Mode ([`adapters/doubao/`](./adapters/doubao/README.md)).
+- **Mainland China Mirrors**: Built-in GitHub Release accelerators, Homebrew TUNA/USTC, and PyPI mirrors with latency ranking and official fallback (`python3 scripts/ai-ip-guard-ctl.py mirrors`).
+- **Subscription Parsing & Risk Filtering**: Pure-stdlib Clash/Mihomo YAML, Base64, and proxy URI parser that filters `CN/HK/MO/RU/BY` high-risk regions, masks all credentials, and supports auto or manual exit-node selection.
+- **Safety Guarantees**: Automatic timestamped backups, atomic writes, auto-rollback on failure (`rollback --backup-id latest`), port/co-existence conflict detection, OS permission checklists, and closed-loop `doctor` self-checks.
+- **Illustrated Tutorials (Chinese)**: [`docs/TUTORIAL.md`](./docs/TUTORIAL.md) · [`docs/CLIENTS_SETUP.md`](./docs/CLIENTS_SETUP.md) · [`docs/PERMISSIONS_AND_ROLLBACK.md`](./docs/PERMISSIONS_AND_ROLLBACK.md).
+
 ## Quick Start
 
 ### macOS

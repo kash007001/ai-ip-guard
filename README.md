@@ -40,6 +40,39 @@ flowchart LR
 
 ---
 
+## ✨ 全新 v2：`/ai-ip-guard` 一句话全自动技能包
+
+现在只要安装一次 Skill，调用 `/ai-ip-guard` 说一句 **“帮我配置好”**，即可全自动完成：**只读环境/冲突检测 → 中国大陆镜像源择优安装 → VPN 订阅解析与高危节点过滤（支持自动/手动选线）→ 多端锁线与 WebRTC/STUN/QUIC/DNS 防泄露规则 → 时间戳备份与失败自动回滚 → 闭环体检（Doctor）**。
+
+![全自动防风控闭环流程](./docs/assets/architecture-flow.svg)
+
+```bash
+# 标准一行安装（兼容 Claude Code / Antigravity / Cursor / Codex）
+npx skills add kash007001/ai-ip-guard
+```
+
+| 入口 / 教程 | 说明 |
+|-------------|------|
+| [**零基础完整图文教程 (`docs/TUTORIAL.md`)**](./docs/TUTORIAL.md) | 4 张高清矢量图解 + 全客户端/选线/权限/回滚手把手教程 |
+| [**多端快速接入速查卡 (`docs/CLIENTS_SETUP.md`)**](./docs/CLIENTS_SETUP.md) | Claude Code / Antigravity / Cursor / Codex / DeepSeek / 豆包工作模式 |
+| [**DeepSeek 客户端专属适配 (`adapters/deepseek/`)**](./adapters/deepseek/README.md) | 复制即用系统指令 + 逐步命令引导（严禁贴出订阅链接与密码） |
+| [**豆包客户端工作模式适配 (`adapters/doubao/`)**](./adapters/doubao/README.md) | 专为豆包 Work Mode 定制的分阶段确认工作流模板 |
+| [**权限弹窗、备份与一键回滚 (`docs/PERMISSIONS_AND_ROLLBACK.md`)**](./docs/PERMISSIONS_AND_ROLLBACK.md) | macOS `sudo`/Gatekeeper `xattr`/LuLu/LaunchAgent & Windows UAC/ExecutionPolicy/Defender |
+
+### CLI 自动化引擎速查（零第三方依赖）
+
+```bash
+python3 scripts/ai-ip-guard-ctl.py detect                       # 只读检测 OS/代理/防火墙/端口与并存冲突
+python3 scripts/ai-ip-guard-ctl.py mirrors                      # 中国大陆加速镜像池测速择优（GHFast/GHProxy/清华源）
+python3 scripts/ai-ip-guard-ctl.py install-plan                 # 生成待确认软件安装清单（国内源优先 + 官方回退）
+python3 scripts/ai-ip-guard-ctl.py scan-subs --probe --interactive  # 订阅解析、过滤 CN/HK/MO/RU/BY、手动/自动选线
+python3 scripts/ai-ip-guard-ctl.py configure --dry-run          # 先演练预览改动，去掉 --dry-run 自动备份并应用
+python3 scripts/ai-ip-guard-ctl.py doctor                       # 闭环体检（出口IP/DNS/WebRTC/QUIC/看门狗状态机自检）
+python3 scripts/ai-ip-guard-ctl.py rollback --backup-id latest  # 一键还原并清理新增文件
+```
+
+---
+
 ## 全平台 1 分钟快速上手（不懂代码也能用）
 
 ### 1. macOS 电脑端

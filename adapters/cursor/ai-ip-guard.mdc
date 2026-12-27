@@ -1,0 +1,12 @@
+---
+description: AI IP Guard anti-leak & risk-control automation workflow
+globs:
+alwaysApply: false
+---
+
+When the user asks to set up AI anti-leak protection (`/ai-ip-guard` or "帮我配置好防风控"), follow `skills/ai-ip-guard/SKILL.md`:
+1. Start read-only with `python3 scripts/ai-ip-guard-ctl.py detect` and `permissions`. Do not restart or alter running proxy software without permission.
+2. Check Mainland China mirrors via `mirrors` and present `install-plan` for confirmation before installing missing apps.
+3. Scan local subscriptions or ask for a local file path via `scan-subs`; filter CN/HK/MO/RU/BY high-risk nodes; let user pick or auto-select.
+4. NEVER echo or log subscription URLs, passwords, UUIDs, or tokens.
+5. Run `configure --dry-run` first, then apply with automatic timestamped backup & rollback protection, and verify with `doctor`.

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" width="980" height="320" font-family="PingFang SC, Microsoft YaHei, Hiragino Sans GB, system-ui, sans-serif">
+  <rect width="980" height="320" rx="16" fill="#0f172a"/>
+  <text x="36" y="44" fill="#f8fafc" font-size="21" font-weight="700">macOS 与 Windows 系统权限弹窗放行速查卡</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="13">运行 python3 scripts/ai-ip-guard-ctl.py permissions 可随时在终端输出对应平台清单</text>
+
+  <!-- macOS -->
+  <rect x="36" y="92" width="440" height="196" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="58" y="124" fill="#7dd3fc" font-size="17" font-weight="700">macOS 常见 4 类弹窗</text>
+  <text x="58" y="156" fill="#e2e8f0" font-size="13" font-weight="600">1. sudo 管理员密码</text>
+  <text x="74" y="175" fill="#94a3b8" font-size="12">输入开机密码回车（屏幕不显示星号属正常）</text>
+  <text x="58" y="200" fill="#e2e8f0" font-size="13" font-weight="600">2. Gatekeeper “无法验证开发者”</text>
+  <text x="74" y="219" fill="#94a3b8" font-size="12">xattr -dr com.apple.quarantine 或点“仍要打开”</text>
+  <text x="58" y="244" fill="#e2e8f0" font-size="13" font-weight="600">3. 系统扩展 / VPN 配置 (LuLu / TUN)</text>
+  <text x="74" y="263" fill="#94a3b8" font-size="12">系统设置 → 隐私与安全性 → 允许并确认登录项 LaunchAgent</text>
+
+  <!-- Windows -->
+  <rect x="504" y="92" width="440" height="196" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="526" y="124" fill="#c4b5fd" font-size="17" font-weight="700">Windows 常见 4 类弹窗</text>
+  <text x="526" y="156" fill="#e2e8f0" font-size="13" font-weight="600">1. UAC 管理员提权框</text>
+  <text x="542" y="175" fill="#94a3b8" font-size="12">防火墙规则 / TUN 服务安装时点击“是”</text>
+  <text x="526" y="200" fill="#e2e8f0" font-size="13" font-weight="600">2. PowerShell ExecutionPolicy 拦截</text>
+  <text x="542" y="219" fill="#94a3b8" font-size="12">使用单次 -ExecutionPolicy Bypass，不改全局策略</text>
+  <text x="526" y="244" fill="#e2e8f0" font-size="13" font-weight="600">3. SmartScreen / Defender 误报 + 计划任务</text>
+  <text x="542" y="263" fill="#94a3b8" font-size="12">核对来源后点“仍要运行”，pythonw 无黑框开机守护</text>
+</svg>

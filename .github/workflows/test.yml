@@ -17,5 +17,74 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Run unit and mock integration tests
         run: python -m unittest discover -s tests -v
+
+      - name: Validate Skill package structure & hygiene
+        run: python skills/ai-ip-guard/scripts/validate_skill.py
+
+      - name: Run cross-platform CLI smoke matrix (real runner detection + isolated dry-run)
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          set -euo pipefail
+          FIXTURE="${RUNNER_TEMP}/fixture-sub.yaml"
+          STATE_DIR="${RUNNER_TEMP}/ai-ip-guard-ci-state"
+          cat > "${FIXTURE}" <<'EOF'
+          proxies:
+            - {name: "HK-HighRisk-01", type: trojan, server: hk.example.com, port: 443, password: dummy-secret-value}
+            - {name: "KR-Clean-Home", type: vless, server: kr.example.com, port: 443, uuid: 123e4567-e89b-12d3-a456-426614174000}
+            - {name: "JP-Tokyo-01", type: trojan, server: jp.example.com, port: 443, password: dummy-secret-value-2}
+          EOF
+
+          python scripts/ai-ip-guard-ctl.py detect --json | python -c "import json,sys; json.load(sys.stdin)"
+          python scripts/ai-ip-guard-ctl.py mirrors --no-probe --json | python -c "import json,sys; json.load(sys.stdin)"
+          python scripts/ai-ip-guard-ctl.py install-plan --no-probe --json | python -c "import json,sys; json.load(sys.stdin)"
+          python scripts/ai-ip-guard-ctl.py permissions --json | python -c "import json,sys; json.load(sys.stdin)"
+          python scripts/ai-ip-guard-ctl.py export-prompt deepseek > /dev/null
+          python scripts/ai-ip-guard-ctl.py export-prompt doubao > /dev/null
+          python scripts/ai-ip-guard-ctl.py scan-subs --file "${FIXTURE}" --no-system-scan --auto-select --json > "${RUNNER_TEMP}/subs.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); assert d['safe_count']==2 and d['filtered_count']==1" "${RUNNER_TEMP}/subs.json"
+          ! grep -q "dummy-secret-value" "${RUNNER_TEMP}/subs.json"
+          ! grep -q "123e4567-e89b-12d3-a456-426614174000" "${RUNNER_TEMP}/subs.json"
+
+          python scripts/ai-ip-guard-ctl.py configure --state-dir "${STATE_DIR}" --file "${FIXTURE}" --no-system-scan --no-host-probe --auto-select --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['dry_run'] is True"
+          python scripts/ai-ip-guard-ctl.py configure --state-dir "${STATE_DIR}" --file "${FIXTURE}" --no-system-scan --no-host-probe --auto-select --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True and d['backup_id']"
+          python scripts/ai-ip-guard-ctl.py doctor --state-dir "${STATE_DIR}" --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['overall'] in ('PASS','WARN')"
+          python scripts/ai-ip-guard-ctl.py backups --state-dir "${STATE_DIR}" --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['count']>=1"
+          python scripts/ai-ip-guard-ctl.py rollback --state-dir "${STATE_DIR}" --backup-id latest --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True and d['dry_run'] is True"
+          python scripts/ai-ip-guard-ctl.py rollback --state-dir "${STATE_DIR}" --backup-id latest --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True"
+
+      - name: Check bash script syntax (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          bash -n scripts/install-macos.sh
+          bash -n scripts/install-skill.sh
+          bash -n scripts/lock-macos.sh
+          bash -n scripts/unlock-macos.sh
+          bash -n scripts/uninstall-macos.sh
+
+      - name: Check PowerShell script syntax (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $files = @(
+            "scripts/install-windows.ps1",
+            "scripts/install-skill.ps1",
+            "scripts/lock-windows.ps1",
+            "scripts/unlock-windows.ps1",
+            "scripts/uninstall-windows.ps1",
+            "firewall/windows-firewall-lock.ps1",
+            "firewall/windows-firewall-unlock.ps1"
+          )
+          foreach ($f in $files) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              Write-Error "Syntax error in ${f}: $($errors | Out-String)"
+              exit 1
+            }
+            Write-Host "[OK] Parsed $f"
+          }
