@@ -251,7 +251,9 @@ class TestMockAdapters(unittest.TestCase):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.bind(("127.0.0.1", 0))
             unused_port = s.getsockname()[1]
-        fail_res = guard.check_proxy_port({"host": "127.0.0.1", "port": unused_port, "timeout_seconds": 0.5})
+        # Windows loopback TCP SYN retries take ~2s before returning WSAECONNREFUSED.
+        closed_timeout = 3.5 if sys.platform == "win32" else 0.5
+        fail_res = guard.check_proxy_port({"host": "127.0.0.1", "port": unused_port, "timeout_seconds": closed_timeout})
         self.assertEqual(fail_res.status, "fail")
 
     def test_exit_ip_adapter(self) -> None:
