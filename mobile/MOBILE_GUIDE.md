@@ -21,9 +21,11 @@
 
 1. **导入防漏模块或完整模板（二选一）**：
    - **已有成熟配置（推荐加模块）**：打开小火箭 → 底部点 **配置 (Config)** → 点 **模块 (Modules)** → 右上角 **+** → 导入本仓库的 [`shadowrocket-ai-guard.module`](./shadowrocket-ai-guard.module)（已修复 Shadowrocket `DEST-PORT` 语法，补齐 `claudeduet.com` 与 STUN/QUIC 阻断）。
-   - **从零新建（推荐完整模板）**：直接隔空投送导入 [`shadowrocket-ai-guard.example.conf`](./shadowrocket-ai-guard.example.conf)（已内置国内高速 DoH `223.5.5.5` + `always-real-ip`、`PROXY` `url-test` 自动测速、`Social-Guard` 主备故障切换，以及防 DNS 污染规则）。
+   - **从零新建（推荐完整模板）**：直接隔空投送导入 [`shadowrocket-ai-guard.example.conf`](./shadowrocket-ai-guard.example.conf)（已内置国内低延迟 DNS `223.5.5.5 / 119.29.29.29` + `always-real-ip`、`PROXY` `url-test` 自动测速、`Social-Guard` 主备故障切换，以及防 DNS 污染规则）。
 2. **绑定你的专属节点（关键！）**：
-   - 在 **代理分组** 中为 `AI-Guard` 选中你的干净节点（**严禁包含 `DIRECT`**）；若使用完整模板，再给 `Social-Primary`（Meta / Muse / X 主出口）选一个稳定节点。
+   - 在 **代理分组** 中为 `AI-Guard` 选中你的干净节点（**严禁包含 `DIRECT`**；同台 VPS 若同时有直连 TLS 与 CDN WebSocket 节点，**优先直连 TLS**，CDN WS 仅作个别蜂窝基站阻断时的应急备用）。
+   - `Google-AI` 建议选 `PROXY`（YouTube / Google 搜索走日常高速节点；**Google 登录 OAuth 域名已单独硬锁 `AI-Guard`，不影响防风控**）。
+   - 若使用完整模板，再给 `Social-Primary`（Meta / Muse / X 主出口）选一个稳定节点。
    - 首页 **全局路由 (Global Routing)** 选择 **配置 (Config)**。
 3. **打开防断线与隧道开关（含 iOS 27 重要避坑）**：
    - **设置 (Settings) → 按需求连接 (On Demand)**：打开 **按需求连接**，并勾选 **始终开启 (Always On)**，按需求规则设为 `连接 → 任意`。
@@ -101,6 +103,9 @@
 
 | 8 | **iOS 27「包括所有网络」导致断网** | 部分 iOS 27 版本开启隧道「包括所有网络」会导致 Safari 报“已丢失网络连接”，且小火箭代理/DNS 日志停在 `4.00K`。 | 小火箭 **设置 → 隧道**：改为 **强制路由：开、包括所有网络：关、包括本地网络：关**。 |
 | 9 | **国内 DNS 污染海外搜索/翻译域名** | 使用 `223.5.5.5` 等国内 DNS 做分流时，`duckduckgo.com` 等未显式声明代理的域名可能在命中 `GEOIP,CN,DIRECT` 前被解析出污染 IP。 | 在 `GEOIP,CN,DIRECT` **之前**显式加上 `DOMAIN-SUFFIX,duckduckgo.com,PROXY` 等规则（详见 [`shadowrocket-ai-guard.example.conf`](./shadowrocket-ai-guard.example.conf)）。 |
+| 10 | **蜂窝数据锁死 `4G`** | 运营商主力容量集中在 5G，手机「语音与数据」锁在 4G 时室内/拥堵区容易转圈掉速。 | iPhone **设置 → 蜂窝网络 → 当前流量卡 → 语音与数据** 改为 **`自动 5G`**。 |
+| 11 | **`AI-Guard` 误选套 CDN 的 WS 备用节点** | 蜂窝网络连套 CDN 的 WebSocket 节点常绕路丢包，延迟往往是直连 TLS 的 2 倍。 | 确认后端为同一台自有 VPS 后，日常优先切回**直连 TLS** 节点；CDN WS 仅在个别基站阻断直连时临时应急。 |
+| 12 | **国内 DoH 与 `Google-AI` 拖慢蜂窝体验** | 蜂窝弱网/切换基站时 DoH 反复 TLS 握手易卡顿；且普通 YouTube/Google 流量挤在 `AI-Guard` 会拉高延迟。 | 国内 `dns-server` 改用纯 UDP **`223.5.5.5, 119.29.29.29`**（海外/AI 域名仍走远端代理 DNS 不泄露），并将 `Google-AI` 设为 **`PROXY`**（登录 OAuth 已单独锁死 `AI-Guard`）。 |
 
 ---
 
