@@ -53,7 +53,8 @@ npx skills add kash007001/ai-ip-guard
 
 | 入口 / 教程 | 说明 |
 |-------------|------|
-| [**零基础完整图文教程 (`docs/TUTORIAL.md`)**](./docs/TUTORIAL.md) | 4 张高清矢量图解 + 全客户端/选线/权限/回滚手把手教程 |
+| [**女生友好 · 零基础图文使用说明 (`docs/GIRLS_GUIDE.md`)**](./docs/GIRLS_GUIDE.md) | 4 张马卡龙系高清矢量图解 + 桌面隐私体检 + 旧封号残留安全清理 4 步清单 |
+| [**零基础完整图文教程 (`docs/TUTORIAL.md`)**](./docs/TUTORIAL.md) | 全客户端/选线/权限/回滚手把手教程 |
 | [**多端快速接入速查卡 (`docs/CLIENTS_SETUP.md`)**](./docs/CLIENTS_SETUP.md) | Claude Code / Antigravity / Cursor / Codex / DeepSeek / 豆包工作模式 |
 | [**DeepSeek 客户端专属适配 (`adapters/deepseek/`)**](./adapters/deepseek/README.md) | 复制即用系统指令 + 逐步命令引导（严禁贴出订阅链接与密码） |
 | [**豆包客户端工作模式适配 (`adapters/doubao/`)**](./adapters/doubao/README.md) | 专为豆包 Work Mode 定制的分阶段确认工作流模板 |
@@ -67,7 +68,9 @@ python3 scripts/ai-ip-guard-ctl.py mirrors                      # 中国大陆�
 python3 scripts/ai-ip-guard-ctl.py install-plan                 # 生成待确认软件安装清单（国内源优先 + 官方回退）
 python3 scripts/ai-ip-guard-ctl.py scan-subs --probe --interactive  # 订阅解析、过滤 CN/HK/MO/RU/BY、手动/自动选线
 python3 scripts/ai-ip-guard-ctl.py configure --dry-run          # 先演练预览改动，去掉 --dry-run 自动备份并应用
-python3 scripts/ai-ip-guard-ctl.py doctor                       # 闭环体检（出口IP/DNS/WebRTC/QUIC/看门狗状态机自检）
+python3 scripts/ai-ip-guard-ctl.py doctor                       # 闭环体检（出口IP/DNS/WebRTC/QUIC/桌面隐私/看门狗状态机自检）
+python3 scripts/ai-ip-guard-ctl.py privacy-check                # 只读检查 Claude 桌面版版本与 umber-finch.bin 遗留检测模块
+python3 scripts/ai-ip-guard-ctl.py cleanup                      # 旧封号残留缓存/登录态/隔离浏览器清理预览（加 --apply 执行隔离备份清理）
 python3 scripts/ai-ip-guard-ctl.py rollback --backup-id latest  # 一键还原并清理新增文件
 ```
 

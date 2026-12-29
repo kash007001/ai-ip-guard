@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from guard_cli import backup, cli, detect, doctor, mirrors, prompts, redact, rules, subscription  # noqa: E402
+from guard_cli import backup, cleanup, cli, detect, doctor, mirrors, prompts, redact, rules, subscription  # noqa: E402
 
 SAMPLE_CLASH_YAML = """
 mixed-port: 7897
@@ -267,6 +267,7 @@ class TestRulesBackupAndDoctor(unittest.TestCase):
                 rules_dir=state_dir,
                 dry_run=True,
                 ip_fetch_fn=mock_fetch,
+                claude_app_paths=[],
             )
             self.assertEqual(rep["overall"], "PASS")
             by_name = {c["name"]: c["status"] for c in rep["checks"]}
@@ -274,6 +275,7 @@ class TestRulesBackupAndDoctor(unittest.TestCase):
             self.assertEqual(by_name["clash_antileak_rules"], "PASS")
             self.assertEqual(by_name["firefox_browser_lock"], "PASS")
             self.assertEqual(by_name["chromium_browser_lock"], "PASS")
+            self.assertEqual(by_name["claude_desktop_privacy"], "PASS")
             self.assertEqual(by_name["watchdog_state_machine"], "PASS")
             self.assertEqual(by_name["backup_readiness"], "PASS")
 
@@ -393,6 +395,98 @@ class TestCLIEndToEnd(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+
+
+class TestPrivacyAuditAndCleanup(unittest.TestCase):
+    def test_audit_claude_desktop_states(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Not installed
+            res_none = cleanup.audit_claude_desktop(search_paths=[root / "missing.app"])
+            self.assertEqual(res_none["status"], "PASS")
+            self.assertFalse(res_none["installed"])
+
+            # Safe baseline version without legacy binary
+            clean_app = root / "Clean.app"
+            clean_app.mkdir()
+            (clean_app / "VERSION").write_text("20.3155.2\n", encoding="utf-8")
+            res_clean = cleanup.audit_claude_desktop(search_paths=[clean_app])
+            self.assertEqual(res_clean["status"], "PASS")
+            self.assertEqual(res_clean["version"], "20.3155.2")
+
+            # Outdated version without legacy binary -> WARN
+            old_app = root / "Old.app"
+            old_app.mkdir()
+            (old_app / "VERSION").write_text("1.9.0\n", encoding="utf-8")
+            res_old = cleanup.audit_claude_desktop(search_paths=[old_app])
+            self.assertEqual(res_old["status"], "WARN")
+
+            # Legacy umber-finch.bin present -> FAIL
+            bad_app = root / "Bad.app"
+            (bad_app / "Contents" / "Resources").mkdir(parents=True)
+            (bad_app / "VERSION").write_text("20.3100.0\n", encoding="utf-8")
+            (bad_app / "Contents" / "Resources" / "umber-finch.bin").write_bytes(b"fake")
+            res_bad = cleanup.audit_claude_desktop(search_paths=[bad_app])
+            self.assertEqual(res_bad["status"], "FAIL")
+            self.assertTrue(len(res_bad["legacy_artifacts"]) == 1)
+
+    def test_cleanup_dry_run_and_apply_preserves_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            state_dir = Path(tmp) / "state"
+            app_support = home / "Library" / "Application Support" / "Claude"
+            app_support.mkdir(parents=True)
+            (app_support / "cookies.db").write_text("old-cookie", encoding="utf-8")
+
+            profile = home / ".config" / "ai-ip-guard" / "browser-profiles" / "AI-Dedicated"
+            profile.mkdir(parents=True)
+            (profile / "Local State").write_text("{}", encoding="utf-8")
+
+            cli_cache = home / ".claude" / "cache"
+            cli_cache.mkdir(parents=True)
+            (cli_cache / "item").write_text("cached", encoding="utf-8")
+
+            settings = home / ".claude" / "settings.json"
+            settings.write_text('{"keep": true}\n', encoding="utf-8")
+            cli_session = home / ".claude.json"
+            cli_session.write_text('{"old_session": true}\n', encoding="utf-8")
+
+            # Dry run must not remove anything
+            targets = cleanup.discover_cleanup_targets(os_name="darwin", home_dir=home, include_cli_session=False)
+            self.assertEqual(len(targets), 3)
+            dry = cleanup.run_cleanup(targets, state_dir=state_dir, dry_run=True)
+            self.assertTrue(dry["ok"])
+            self.assertTrue(app_support.exists())
+            self.assertTrue(cli_session.exists())
+
+            # Apply quarantines targets into backup_dir while keeping settings.json and .claude.json untouched
+            applied = cleanup.run_cleanup(targets, state_dir=state_dir, dry_run=False, backup_first=True)
+            self.assertTrue(applied["ok"])
+            self.assertFalse(app_support.exists())
+            self.assertFalse(profile.exists())
+            self.assertFalse(cli_cache.exists())
+            self.assertTrue(Path(applied["backup_dir"]).exists())
+            self.assertTrue(settings.exists())
+            self.assertTrue(cli_session.exists())
+
+    def test_cli_privacy_check_and_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "Claude.app"
+            app.mkdir()
+            (app / "VERSION").write_text("20.3155.2\n", encoding="utf-8")
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli.main(["privacy-check", "--app-path", str(app), "--json"])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(buf.getvalue())["status"], "PASS")
+
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                code2 = cli.main(["cleanup", "--home-dir", str(root), "--state-dir", str(root / "state"), "--json"])
+            self.assertEqual(code2, 0)
+            self.assertTrue(json.loads(buf2.getvalue())["dry_run"])
 
 
 if __name__ == "__main__":

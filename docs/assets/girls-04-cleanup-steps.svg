@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, sans-serif">
+  <rect width="920" height="300" rx="24" fill="#FFFDF9" stroke="#F0E4E8" stroke-width="2"/>
+  <text x="460" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#3D3138">之前被封过号？同一台电脑重新开始的 4 步清单</text>
+
+  <g transform="translate(36, 70)">
+    <rect width="198" height="196" rx="18" fill="#FFF0F5" stroke="#F3C1D3" stroke-width="2"/>
+    <circle cx="99" cy="48" r="24" fill="#EC6B9A"/>
+    <text x="99" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="99" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#7D2949">先退出旧客户端</text>
+    <text x="99" y="128" text-anchor="middle" font-size="13" fill="#6E4B59">彻底退出 Claude</text>
+    <text x="99" y="149" text-anchor="middle" font-size="13" fill="#6E4B59">桌面端和相关浏览器</text>
+    <text x="99" y="170" text-anchor="middle" font-size="13" fill="#6E4B59">别让旧文件被占用</text>
+  </g>
+
+  <g transform="translate(252, 70)">
+    <rect width="198" height="196" rx="18" fill="#F2F0FF" stroke="#CFC6FA" stroke-width="2"/>
+    <circle cx="99" cy="48" r="24" fill="#8B7AE8"/>
+    <text x="99" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="99" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#3E3278">清理旧缓存与登录态</text>
+    <text x="99" y="128" text-anchor="middle" font-size="13" fill="#59507A">先预览 cleanup</text>
+    <text x="99" y="149" text-anchor="middle" font-size="13" fill="#59507A">确认后再加 --apply</text>
+    <text x="99" y="170" text-anchor="middle" font-size="13" fill="#59507A">自动先隔离备份</text>
+  </g>
+
+  <g transform="translate(468, 70)">
+    <rect width="198" height="196" rx="18" fill="#EEF8F6" stroke="#B2DFD8" stroke-width="2"/>
+    <circle cx="99" cy="48" r="24" fill="#4DB6AC"/>
+    <text x="99" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="99" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#235E58">检查版本 + 换干净IP</text>
+    <text x="99" y="128" text-anchor="middle" font-size="13" fill="#456E6A">跑 privacy-check</text>
+    <text x="99" y="149" text-anchor="middle" font-size="13" fill="#456E6A">确保 ≥ 20.3155.2</text>
+    <text x="99" y="170" text-anchor="middle" font-size="13" fill="#456E6A">换稳定干净的节点</text>
+  </g>
+
+  <g transform="translate(684, 70)">
+    <rect width="198" height="196" rx="18" fill="#FFF8E8" stroke="#F4D8A6" stroke-width="2"/>
+    <circle cx="99" cy="48" r="24" fill="#F0A53A"/>
+    <text x="99" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">4</text>
+    <text x="99" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#7D5417">用全新隔离浏览器</text>
+    <text x="99" y="128" text-anchor="middle" font-size="13" fill="#6E5835">不登录旧邮箱/旧Cookie</text>
+    <text x="99" y="149" text-anchor="middle" font-size="13" fill="#6E5835">跑 doctor 全部亮绿灯</text>
+    <text x="99" y="170" text-anchor="middle" font-size="13" fill="#6E5835">再开始正常使用</text>
+  </g>
+</svg>

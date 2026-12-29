@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" width="920" height="310" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, sans-serif">
+  <rect width="920" height="310" rx="24" fill="#FFFDF9" stroke="#F0E4E8" stroke-width="2"/>
+  <text x="460" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#3D3138">小盾牌怎么保护你的账号？看懂这 3 步就够啦</text>
+
+  <!-- Card 1 -->
+  <rect x="34" y="68" width="262" height="206" rx="20" fill="#F1FAF4" stroke="#BFE6CA" stroke-width="2"/>
+  <circle cx="165" cy="120" r="34" fill="#81C784"/>
+  <path d="M150 120 L161 131 L182 108" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="165" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#2E6B40">1. 正常状态</text>
+  <text x="165" y="210" text-anchor="middle" font-size="14" fill="#4D6E57">代理稳稳在线</text>
+  <text x="165" y="232" text-anchor="middle" font-size="14" fill="#4D6E57">微信/抖音走国内直连，不卡</text>
+  <text x="165" y="254" text-anchor="middle" font-size="13" fill="#5D8768">Claude 乖乖走专属线路</text>
+
+  <!-- Arrow 1 -->
+  <path d="M306 171 H322" stroke="#D8C8CF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M316 163 L325 171 L316 179" fill="none" stroke="#D8C8CF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Card 2 -->
+  <rect x="329" y="68" width="262" height="206" rx="20" fill="#F0F7FF" stroke="#BCDCF7" stroke-width="2"/>
+  <circle cx="460" cy="120" r="34" fill="#64B5F6"/>
+  <g stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+    <line x1="460" y1="98" x2="460" y2="142"/>
+    <line x1="438" y1="120" x2="482" y2="120"/>
+    <line x1="445" y1="105" x2="475" y2="135"/>
+    <line x1="475" y1="105" x2="445" y2="135"/>
+  </g>
+  <text x="460" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#2A5B8A">2. 电脑偶尔卡一下</text>
+  <text x="460" y="210" text-anchor="middle" font-size="14" fill="#456582">第 1~2 次超时先「冻住」</text>
+  <text x="460" y="232" text-anchor="middle" font-size="14" fill="#456582">0 个数据包发出去</text>
+  <text x="460" y="254" text-anchor="middle" font-size="13" fill="#4B7AA3">恢复自动解冻，聊天不丢</text>
+
+  <!-- Arrow 2 -->
+  <path d="M601 171 H617" stroke="#D8C8CF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M611 163 L620 171 L611 179" fill="none" stroke="#D8C8CF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Card 3 -->
+  <rect x="624" y="68" width="262" height="206" rx="20" fill="#FFF2F0" stroke="#F8C8C0" stroke-width="2"/>
+  <circle cx="755" cy="120" r="34" fill="#E57373"/>
+  <path d="M742 107 L768 133 M768 107 L742 133" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <text x="755" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#9E3B3B">3. 代理真断了</text>
+  <text x="755" y="210" text-anchor="middle" font-size="14" fill="#7D4A4A">切回直连 / 国家变了</text>
+  <text x="755" y="232" text-anchor="middle" font-size="14" fill="#7D4A4A">毫秒级立刻关停 Claude</text>
+  <text x="755" y="254" text-anchor="middle" font-size="13" fill="#A65555">宁可重开，绝不漏真实 IP</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, sans-serif">
+  <rect width="920" height="330" rx="24" fill="#FFFDF9" stroke="#F0E4E8" stroke-width="2"/>
+  <text x="460" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#3D3138">最近爆出的桌面版隐私检测：网页版 vs 桌面版怎么选？</text>
+
+  <!-- Left: Web Browser (Recommended) -->
+  <rect x="34" y="68" width="410" height="232" rx="20" fill="#EEF9F4" stroke="#9ED9BF" stroke-width="2.5"/>
+  <rect x="56" y="88" width="122" height="28" rx="14" fill="#43A047"/>
+  <text x="117" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">★ 最推荐 · 更安心</text>
+  <text x="56" y="146" font-size="20" font-weight="700" fill="#235E3A">隔离浏览器网页版</text>
+  <text x="56" y="172" font-size="13.5" fill="#487059">用本工具自带的 safe_browser.py 打开 claude.ai</text>
+
+  <g font-size="14" fill="#2F5940">
+    <text x="56" y="206">✅ 浏览器沙箱天然隔离，读不到硬件指纹/TPM</text>
+    <text x="56" y="232">✅ 读不到你电脑装了什么代理软件或杀毒软件</text>
+    <text x="56" y="258">✅ 强制锁死代理 + 禁用 WebRTC 偷跑真实 IP</text>
+    <text x="56" y="284">✅ 不影响你日常刷剧、购物的普通浏览器</text>
+  </g>
+
+  <!-- Right: Desktop App -->
+  <rect x="476" y="68" width="410" height="232" rx="20" fill="#FFF4F1" stroke="#F4C1B6" stroke-width="2.5"/>
+  <rect x="498" y="88" width="136" height="28" rx="14" fill="#EF6C00"/>
+  <text x="566" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">需检查版本 · 慎用</text>
+  <text x="498" y="146" font-size="20" font-weight="700" fill="#8C3B28">Claude 官方桌面版</text>
+  <text x="498" y="172" font-size="13.5" fill="#7C5248">2026.12 曾被曝光内置 umber-finch.bin 检测模块</text>
+
+  <g font-size="14" fill="#6E3D31">
+    <text x="498" y="206">⚠️ 旧版曾扫描：设备ID、时区、语言、用户名</text>
+    <text x="498" y="232">⚠️ 旧版曾扫描：代理软件、监听端口、hosts、证书</text>
+    <text x="498" y="258">⚠️ 代理/防火墙管流量，挡不住客户端读本机</text>
+    <text x="498" y="284">✅ 务必升级 ≥ 20.3155.2（官方已移除该文件）</text>
+  </g>
+</svg>

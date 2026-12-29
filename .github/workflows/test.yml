@@ -54,6 +54,8 @@ jobs:
           python scripts/ai-ip-guard-ctl.py configure --state-dir "${STATE_DIR}" --file "${FIXTURE}" --no-system-scan --no-host-probe --auto-select --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['dry_run'] is True"
           python scripts/ai-ip-guard-ctl.py configure --state-dir "${STATE_DIR}" --file "${FIXTURE}" --no-system-scan --no-host-probe --auto-select --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True and d['backup_id']"
           python scripts/ai-ip-guard-ctl.py doctor --state-dir "${STATE_DIR}" --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['overall'] in ('PASS','WARN')"
+          python scripts/ai-ip-guard-ctl.py privacy-check --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['status'] in ('PASS','WARN','FAIL')"
+          python scripts/ai-ip-guard-ctl.py cleanup --state-dir "${STATE_DIR}" --home-dir "${RUNNER_TEMP}" --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['dry_run'] is True and d['ok'] is True"
           python scripts/ai-ip-guard-ctl.py backups --state-dir "${STATE_DIR}" --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['count']>=1"
           python scripts/ai-ip-guard-ctl.py rollback --state-dir "${STATE_DIR}" --backup-id latest --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True and d['dry_run'] is True"
           python scripts/ai-ip-guard-ctl.py rollback --state-dir "${STATE_DIR}" --backup-id latest --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] is True"

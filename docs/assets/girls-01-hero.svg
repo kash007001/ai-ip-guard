@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5F7"/>
+      <stop offset="50%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#F0FAF8"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7FD1C1"/>
+      <stop offset="100%" stop-color="#4DB6AC"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#E57399" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="920" height="340" rx="28" fill="url(#bg)" stroke="#F6DCE4" stroke-width="2"/>
+  <circle cx="84" cy="68" r="24" fill="#FCE4EC" opacity="0.8"/>
+  <circle cx="848" cy="278" r="34" fill="#E0F2F1" opacity="0.8"/>
+  <circle cx="790" cy="62" r="14" fill="#FFF3E0"/>
+
+  <!-- Left Title -->
+  <rect x="52" y="54" width="142" height="30" rx="15" fill="#FCE4EC"/>
+  <text x="123" y="74" text-anchor="middle" font-size="13" font-weight="600" fill="#D85B83">女生友好 · 零基础版</text>
+  <text x="52" y="128" font-size="36" font-weight="700" fill="#3D3138">AI IP Guard 小盾牌</text>
+  <text x="52" y="168" font-size="17" fill="#75656D">给 Claude 账号穿上一件「防走光小外套」</text>
+
+  <!-- Feature Pills -->
+  <rect x="52" y="200" width="144" height="38" rx="19" fill="#FFFFFF" filter="url(#soft)"/>
+  <circle cx="74" cy="219" r="7" fill="#81C784"/>
+  <text x="90" y="224" font-size="14" font-weight="600" fill="#4A4045">防漏真实 IP</text>
+
+  <rect x="208" y="200" width="150" height="38" rx="19" fill="#FFFFFF" filter="url(#soft)"/>
+  <circle cx="230" cy="219" r="7" fill="#64B5F6"/>
+  <text x="246" y="224" font-size="14" font-weight="600" fill="#4A4045">卡顿不丢聊天</text>
+
+  <rect x="52" y="250" width="164" height="38" rx="19" fill="#FFFFFF" filter="url(#soft)"/>
+  <circle cx="74" cy="269" r="7" fill="#BA68C8"/>
+  <text x="90" y="274" font-size="14" font-weight="600" fill="#4A4045">桌面隐私一键查</text>
+
+  <rect x="228" y="250" width="166" height="38" rx="19" fill="#FFFFFF" filter="url(#soft)"/>
+  <circle cx="250" cy="269" r="7" fill="#FF8A65"/>
+  <text x="266" y="274" font-size="14" font-weight="600" fill="#4A4045">旧环境安全清理</text>
+
+  <!-- Right Illustration: Bubble Shield around Laptop + Phone -->
+  <circle cx="690" cy="172" r="118" fill="#E0F7F4" opacity="0.72" stroke="#80CBC4" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <!-- Shield Badge -->
+  <path d="M690 36 L724 49 V78 C724 100 709 116 690 124 C671 116 656 100 656 78 V49 Z" fill="url(#shield)" filter="url(#soft)"/>
+  <path d="M676 78 L686 88 L706 66" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cute Laptop -->
+  <rect x="598" y="138" width="132" height="88" rx="12" fill="#FFFFFF" stroke="#E0C8D0" stroke-width="2.5" filter="url(#soft)"/>
+  <rect x="610" y="150" width="108" height="62" rx="6" fill="#FFF0F5"/>
+  <circle cx="648" cy="178" r="4" fill="#5E4F56"/>
+  <circle cx="680" cy="178" r="4" fill="#5E4F56"/>
+  <path d="M656 190 Q664 198 672 190" fill="none" stroke="#E57399" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="639" cy="186" r="5" fill="#F8BBD0" opacity="0.7"/>
+  <circle cx="689" cy="186" r="5" fill="#F8BBD0" opacity="0.7"/>
+  <path d="M582 226 H746 L734 240 H594 Z" fill="#F3DCE4"/>
+
+  <!-- Cute Phone -->
+  <rect x="742" y="156" width="54" height="86" rx="11" fill="#FFFFFF" stroke="#B2DFDB" stroke-width="2.5" filter="url(#soft)"/>
+  <rect x="749" y="168" width="40" height="58" rx="5" fill="#E8F8F5"/>
+  <circle cx="769" cy="195" r="10" fill="#80CBC4"/>
+  <path d="M764 195 L768 199 L775 191" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="762" y="231" width="14" height="3" rx="1.5" fill="#B2DFDB"/>
+
+  <!-- Blocked leak droplet -->
+  <g transform="translate(822,102)">
+    <circle cx="0" cy="0" r="22" fill="#FFEBEE" stroke="#EF9A9A" stroke-width="2"/>
+    <path d="M-8 -8 L8 8 M8 -8 L-8 8" stroke="#E57373" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="690" y="276" text-anchor="middle" font-size="13" font-weight="600" fill="#3C8D84">Mac · Windows · iPhone · 安卓 全支持</text>
+</svg>

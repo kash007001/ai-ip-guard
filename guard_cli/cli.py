@@ -14,6 +14,13 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import __version__
 from .backup import BackupManager
+from .cleanup import (
+    audit_claude_desktop,
+    discover_cleanup_targets,
+    format_cleanup_report,
+    format_privacy_report,
+    run_cleanup,
+)
 from .detect import build_permission_checklist, detect_environment
 from .doctor import format_doctor_report, run_doctor
 from .mirrors import build_install_plan, probe_mirrors
@@ -378,6 +385,32 @@ def cmd_export_prompt(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_privacy_check(args: argparse.Namespace) -> int:
+    search_paths = [Path(p).expanduser() for p in args.app_path] if args.app_path else None
+    report = audit_claude_desktop(search_paths=search_paths)
+    _emit(report, as_json=args.json, text_formatter=format_privacy_report)
+    return 0 if report["status"] != "FAIL" else 1
+
+
+def cmd_cleanup(args: argparse.Namespace) -> int:
+    state_dir = Path(args.state_dir).expanduser().resolve()
+    home_dir = Path(args.home_dir).expanduser().resolve() if args.home_dir else None
+    targets = discover_cleanup_targets(
+        os_name=(args.os_name or None),
+        home_dir=home_dir,
+        include_cli_session=args.include_cli_session,
+    )
+    dry_run = not args.apply
+    res = run_cleanup(
+        targets,
+        state_dir=state_dir,
+        dry_run=dry_run,
+        backup_first=not args.no_backup,
+    )
+    _emit(res, as_json=args.json, text_formatter=format_cleanup_report)
+    return 0 if res["ok"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-ip-guard-ctl",
@@ -471,6 +504,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp = sub.add_parser("export-prompt", help="导出各 AI 客户端专属触发提示词/系统指令")
     p_exp.add_argument("client", choices=sorted(PROMPTS.keys()))
     p_exp.set_defaults(func=cmd_export_prompt)
+
+    p_priv = sub.add_parser("privacy-check", help="只读检查 Claude 桌面版版本与旧版检测模块 (umber-finch.bin)")
+    p_priv.add_argument("--app-path", action="append", default=[], help="可选指定自定义 Claude 安装路径")
+    p_priv.add_argument("--json", action="store_true")
+    p_priv.set_defaults(func=cmd_privacy_check)
+
+    p_clean = sub.add_parser("cleanup", help="安全清理旧封号残留缓存/登录态/隔离浏览器（默认 dry-run 预览）")
+    p_clean.add_argument("--state-dir", default=str(DEFAULT_STATE_DIR))
+    p_clean.add_argument("--home-dir", default="", help="可选覆盖扫描用户主目录（用于测试或自定义目录）")
+    p_clean.add_argument("--os", dest="os_name", choices=["darwin", "win32", "linux"], default="")
+    p_clean.add_argument("--include-cli-session", action="store_true", help="同时清理 ~/.claude.json 旧登录会话")
+    p_clean.add_argument("--apply", action="store_true", help="正式执行清理（不加此参数仅做 dry-run 预览）")
+    p_clean.add_argument("--no-backup", action="store_true", help="直接删除而不先移入隔离备份目录")
+    p_clean.add_argument("--json", action="store_true")
+    p_clean.set_defaults(func=cmd_cleanup)
 
     return parser
 

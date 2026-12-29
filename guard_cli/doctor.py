@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .backup import BackupManager
+from .cleanup import audit_claude_desktop
 from .redact import redact_obj, redact_text
 
 # Import core engine safely from repo root.
@@ -265,6 +266,7 @@ def run_doctor(
     rules_dir: Optional[Path] = None,
     dry_run: bool = False,
     ip_fetch_fn: Optional[Callable[[str, str, float], Tuple[str, str]]] = None,
+    claude_app_paths: Optional[Sequence[Path]] = None,
 ) -> Dict[str, Any]:
     """Run closed-loop Doctor report and return structured summary (all redacted)."""
     checks: List[Dict[str, Any]] = []
@@ -337,7 +339,10 @@ def run_doctor(
     target_rules_dir = rules_dir or config_path.parent
     checks.extend(_check_rules_bundle(target_rules_dir))
 
-    # 5. Watchdog self-test ("freeze -> confirm -> kill")
+    # 5. Claude Desktop privacy check (read-only: version + legacy scanner binary)
+    checks.append(audit_claude_desktop(search_paths=claude_app_paths))
+
+    # 6. Watchdog self-test ("freeze -> confirm -> kill")
     checks.append(run_watchdog_self_test())
 
     # 6. Backup readiness check
