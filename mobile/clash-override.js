@@ -58,6 +58,33 @@ function main(config) {
     "DOMAIN-SUFFIX,stripe.network,AI-Guard",
     "DOMAIN-SUFFIX,challenges.cloudflare.com,AI-Guard",
     "DOMAIN-SUFFIX,arkoselabs.com,AI-Guard",
+    // 遥测 / 风控 SDK 域名（防止 DNS / 出口 IP 与 AI 会话不一致）
+    "DOMAIN-SUFFIX,statsig.com,AI-Guard",
+    "DOMAIN-SUFFIX,statsigapi.net,AI-Guard",
+    "DOMAIN-SUFFIX,featuregates.org,AI-Guard",
+    "DOMAIN-SUFFIX,prodregistryv2.org,AI-Guard",
+    "DOMAIN-SUFFIX,sift.com,AI-Guard",
+    "DOMAIN-SUFFIX,siftscience.com,AI-Guard",
+    "DOMAIN-SUFFIX,sentry.io,AI-Guard",
+    "DOMAIN-SUFFIX,datadoghq.com,AI-Guard",
+    "DOMAIN-SUFFIX,browser-intake-datadoghq.com,AI-Guard",
+    "DOMAIN-SUFFIX,segment.io,AI-Guard",
+    "DOMAIN-SUFFIX,segment.com,AI-Guard",
+    "DOMAIN-SUFFIX,intercom.io,AI-Guard",
+    "DOMAIN-SUFFIX,intercomcdn.com,AI-Guard",
+    "DOMAIN-SUFFIX,posthog.com,AI-Guard",
+    "DOMAIN-SUFFIX,amplitude.com,AI-Guard",
+    // 公共 Wi-Fi 强制门户探测与常见认证页（星巴克迈外迪等）保持直连
+    "GEOSITE,connectivity-check,DIRECT",
+    "DOMAIN,captive.apple.com,DIRECT",
+    "DOMAIN,connectivitycheck.gstatic.com,DIRECT",
+    "DOMAIN,connectivitycheck.android.com,DIRECT",
+    "DOMAIN,www.msftconnecttest.com,DIRECT",
+    "DOMAIN,www.msftncsi.com,DIRECT",
+    "DOMAIN,detectportal.firefox.com,DIRECT",
+    "DOMAIN,neverssl.com,DIRECT",
+    "DOMAIN-SUFFIX,wiwide.net,DIRECT",
+    "DOMAIN-SUFFIX,wiwide.com,DIRECT",
     "PROCESS-NAME,Claude,AI-Guard",
     "PROCESS-NAME,Claude.exe,AI-Guard",
     "PROCESS-NAME,Claude Helper,AI-Guard",
@@ -68,6 +95,23 @@ function main(config) {
   const existingSet = new Set(config.rules);
   const toPrepend = guardRules.filter((r) => !existingSet.has(r));
   config.rules = [...toPrepend, ...config.rules];
+
+  // 4. 若用户启用了 DNS 配置，则同步补齐公共 Wi-Fi fake-ip-filter（避免认证页被分配 198.18.x.x）
+  if (config.dns && typeof config.dns === "object") {
+    const captiveFilters = [
+      "GEOSITE,connectivity-check,real-ip",
+      "DOMAIN,captive.apple.com,real-ip",
+      "DOMAIN,neverssl.com,real-ip",
+      "DOMAIN-SUFFIX,wiwide.net,real-ip",
+      "DOMAIN-SUFFIX,wiwide.com,real-ip",
+    ];
+    const currentFilters = Array.isArray(config.dns["fake-ip-filter"])
+      ? config.dns["fake-ip-filter"]
+      : [];
+    const matchTail = currentFilters.filter((r) => /^MATCH,/i.test(r));
+    const head = currentFilters.filter((r) => !/^MATCH,/i.test(r));
+    config.dns["fake-ip-filter"] = [...new Set([...head, ...captiveFilters, ...matchTail])];
+  }
 
   return config;
 }

@@ -57,6 +57,7 @@ npx skills add kash007001/ai-ip-guard
 | [**零基础完整图文教程 (`docs/TUTORIAL.md`)**](./docs/TUTORIAL.md) | 全客户端/选线/权限/回滚手把手教程 |
 | [**多端快速接入速查卡 (`docs/CLIENTS_SETUP.md`)**](./docs/CLIENTS_SETUP.md) | Claude Code / Antigravity / Cursor / Codex / DeepSeek / 豆包工作模式 |
 | [**DeepSeek 客户端专属适配 (`adapters/deepseek/`)**](./adapters/deepseek/README.md) | 复制即用系统指令 + 逐步命令引导（严禁贴出订阅链接与密码） |
+| [**公共 Wi-Fi 认证兼容指南 (`docs/PUBLIC_WIFI_CAPTIVE_PORTAL.md`)**](./docs/PUBLIC_WIFI_CAPTIVE_PORTAL.md) | 星巴克 / 机场 / 酒店强制门户排查、Proxy Guard 压制、LuLu 审计与僵尸路由清理 |
 | [**豆包客户端工作模式适配 (`adapters/doubao/`)**](./adapters/doubao/README.md) | 专为豆包 Work Mode 定制的分阶段确认工作流模板 |
 | [**权限弹窗、备份与一键回滚 (`docs/PERMISSIONS_AND_ROLLBACK.md`)**](./docs/PERMISSIONS_AND_ROLLBACK.md) | macOS `sudo`/Gatekeeper `xattr`/LuLu/LaunchAgent & Windows UAC/ExecutionPolicy/Defender |
 

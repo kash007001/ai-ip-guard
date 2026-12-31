@@ -84,6 +84,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Optional comma-separated ISO country codes allowed by trace check (e.g. US,JP,SG)",
     )
     parser.add_argument("--expected-ip", default="", help="Optional exact dedicated exit IP required")
+    parser.add_argument(
+        "--no-proxy-env",
+        action="store_true",
+        help="Strip HTTP_PROXY/HTTPS_PROXY/ALL_PROXY before launching (recommended when TUN + firewall enforce routing).",
+    )
+    parser.add_argument(
+        "--disable-telemetry",
+        action="store_true",
+        help="Inject DO_NOT_TRACK=1 and Claude Code non-essential telemetry/OTEL disable env vars.",
+    )
     parser.add_argument("command", nargs=argparse.REMAINDER, help="Command to run after '--'")
     args = parser.parse_args(argv)
 
@@ -125,13 +135,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 69
 
     env = os.environ.copy()
-    if args.proxy:
+    if args.no_proxy_env:
+        for k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "no_proxy", "NO_PROXY", "all_proxy", "ALL_PROXY"):
+            env.pop(k, None)
+    elif args.proxy:
         env["http_proxy"] = args.proxy
         env["https_proxy"] = args.proxy
         env["HTTP_PROXY"] = args.proxy
         env["HTTPS_PROXY"] = args.proxy
         for k in ("no_proxy", "NO_PROXY", "all_proxy", "ALL_PROXY"):
             env.pop(k, None)
+
+    if args.disable_telemetry:
+        env["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1"
+        env["DISABLE_TELEMETRY"] = "1"
+        env["DISABLE_ERROR_REPORTING"] = "1"
+        env["DO_NOT_TRACK"] = "1"
+        env["OTEL_METRICS_EXPORTER"] = "none"
+        env["OTEL_LOGS_EXPORTER"] = "none"
+        env["OTEL_TRACES_EXPORTER"] = "none"
 
     return subprocess.call(cmd, env=env)
 
