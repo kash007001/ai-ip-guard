@@ -56,3 +56,14 @@ python3 launchers/safe_launch.py \
   --trace-hosts api.anthropic.com,claude.ai \
   -- claude
 ```
+
+---
+
+## Windows 端公共 Wi-Fi 登录指南
+
+1. `mobile/clash-override.js` 跨平台通用，已同步包含 Windows 探测域名（`www.msftconnecttest.com`、`www.msftncsi.com`）、星巴克迈外迪（`wiwide.net` / `wiwide.com`）直连以及 `Claude.exe` + 15 个遥测域名锁定 `AI-Guard`。
+2. 连上星巴克 / 机场 / 酒店 Wi-Fi 后，直接运行一键脚本临时放行并打开认证页，登录完按回车自动恢复 Clash TUN 与系统代理：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\public-wifi-login-windows.ps1
+   ```
+3. 若 Windows 端启用了 Clash Verge Rev 的 `Proxy Guard`（系统代理守卫），认证期间可临时在托盘关闭系统代理守卫，认证后再开启；若微信 PC 版语音/视频卡顿，建议在 Clash 规则顶部保留 `GEOIP,CN,DIRECT`（国内 UDP 3478/5349 直连）。
