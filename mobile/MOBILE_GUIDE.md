@@ -116,3 +116,19 @@
    - 把 AI 策略组临时切到 `REJECT`（或者在安卓上关掉代理软件）；
    - 打开 AI App 或网页刷新一下；
    - **预期结果**：页面转圈报错 / 提示无网络连接（绝对不能正常加载出内容）。这就说明你的防漏锁生效了！测试完再切回你的专属节点即可。
+
+---
+
+## iOS / 手机端 Claude 客户端防后门与国内全系软件不卡顿清单
+
+### 1. 网络层（已同步至 `shadowrocket-ai-guard.module`）
+- **国内软件不卡顿**：微信 / 抖音 / 快手 / 小红书 / B站 / 淘宝 / 支付宝 / 京东 / 美团 / 高德 / 钉钉 / 飞书 / 腾讯会议等核心域名放行至 `DOMAIN-KEYWORD,stun.,REJECT` 之前，并放行 `GEOIP,CN` 的 `UDP/3478` 与 `UDP/5349`，同时在 `bypass-tun` 中排除国内大厂直连网段，绕开 iOS 50MB TUN 内存转发瓶颈。
+- **公共 Wi-Fi 畅通**：`dns-server` 首位加 `system` + `dns-direct-system = true`（`proxy-dns-server` 仍锁死 `https://1.1.1.1/dns-query`），并在 `skip-proxy` / `always-real-ip` / `[Rule]` 顶部直连 `captive.apple.com`、`wiwide.net`、`wiwide.com`、`neverssl.com`。
+- **防 UDP/QUIC 绕过**：封锁海外 STUN（3478/5349/19302/19305）及 `claude.ai`、`anthropic.com`、`accounts.google.com`、`statsig`、`datadog`、`sentry` 等域名的 `UDP/443`。
+
+### 2. 系统隐私层（iOS 必设 5 项，防止 App 侧信道探测）
+1. **定位服务**：设置 → 隐私与安全性 → 定位服务 → Claude → **永不**；
+2. **本地网络**：设置 → Claude → 本地网络 → **关闭**；
+3. **剪贴板读取**：设置 → Claude → 从其他 App 粘贴 → **拒绝**；
+4. **时区一致**：设置 → 通用 → 日期与时间 → 关闭自动设置，手动选与专属节点一致的时区（如韩国节点选 `首尔`）；
+5. **按需连接 (On Demand)**：在小火箭设置里开启 **按需连接**，防止锁屏唤醒或 Wi-Fi/5G 切换瞬间出现直连窗口。
