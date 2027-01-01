@@ -25,22 +25,27 @@ DOMAIN-SUFFIX,stripe.network,AI-Guard
 DOMAIN-SUFFIX,challenges.cloudflare.com,AI-Guard
 DOMAIN-SUFFIX,arkoselabs.com,AI-Guard
 
-# 遥测 / 风控 SDK 域名
+# 特性开关 / 风控 SDK 域名
 DOMAIN-SUFFIX,statsig.com,AI-Guard
 DOMAIN-SUFFIX,statsigapi.net,AI-Guard
 DOMAIN-SUFFIX,featuregates.org,AI-Guard
 DOMAIN-SUFFIX,prodregistryv2.org,AI-Guard
 DOMAIN-SUFFIX,sift.com,AI-Guard
 DOMAIN-SUFFIX,siftscience.com,AI-Guard
-DOMAIN-SUFFIX,sentry.io,AI-Guard
 DOMAIN-SUFFIX,datadoghq.com,AI-Guard
 DOMAIN-SUFFIX,browser-intake-datadoghq.com,AI-Guard
-DOMAIN-SUFFIX,segment.io,AI-Guard
-DOMAIN-SUFFIX,segment.com,AI-Guard
 DOMAIN-SUFFIX,intercom.io,AI-Guard
 DOMAIN-SUFFIX,intercomcdn.com,AI-Guard
-DOMAIN-SUFFIX,posthog.com,AI-Guard
-DOMAIN-SUFFIX,amplitude.com,AI-Guard
+
+# 纯第三方遥测 / 崩溃上报硬阻断（不动 statsig/featuregates/datadog，避免 UI 报错）
+DOMAIN-SUFFIX,sentry.io,REJECT
+DOMAIN-SUFFIX,honeycomb.io,REJECT
+DOMAIN-SUFFIX,posthog.com,REJECT
+DOMAIN-SUFFIX,amplitude.com,REJECT
+DOMAIN-SUFFIX,usefathom.com,REJECT
+DOMAIN-SUFFIX,segment.io,REJECT
+DOMAIN-SUFFIX,segment.com,REJECT
+DOMAIN-SUFFIX,braze.com,REJECT
 
 # 公共 Wi-Fi 强制门户探测与常见认证页直连
 DOMAIN,captive.apple.com,DIRECT

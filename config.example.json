@@ -10,7 +10,9 @@
       "claude"
     ],
     "cmdline_keywords": [
-      "AI-Dedicated"
+      "AI-Dedicated",
+      "Application Support/Claude/claude-code",
+      "/opt/homebrew/bin/claude"
     ]
   },
   "checks": {
